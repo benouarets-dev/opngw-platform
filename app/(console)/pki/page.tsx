@@ -1,4 +1,3 @@
-import { ShieldCheckIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -32,11 +31,7 @@ export default async function PkiPage() {
 
   return (
     <>
-      <PageHeader
-        icon={ShieldCheckIcon}
-        title={t("pki.title")}
-        description={t("pki.hint")}
-      >
+      <PageHeader title={t("pki.title")} description={t("pki.hint")}>
         {pki.configured && pki.authorities.length === 0 && (
           <ActionForm action={setupPki} submit={t("pki.setup")} />
         )}

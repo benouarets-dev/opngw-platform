@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import * as React from "react"
 
 import {
   Breadcrumb,
@@ -12,46 +13,56 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { useI18n } from "@/lib/i18n/client"
+import { locate } from "@/lib/nav"
 
-type TranslationKey = Parameters<ReturnType<typeof useI18n>["t"]>[0]
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
 
-const PAGES: Record<string, TranslationKey> = {
-  "": "nav.organizations",
-  nodes: "nav.nodes",
-  pki: "nodes.tabPki",
-  secrets: "nav.secrets",
-  admins: "nav.admins",
-  sso: "nav.platformSso",
-  audit: "nav.audit",
-  privacy: "nav.privacy",
-  settings: "nav.settings",
-}
-
-/** Platform page breadcrumb aligned with the customer console header. */
+/** Section › page › detail, derived from the URL with the sidebar's navigation model. */
 export function HeaderBreadcrumb() {
   const pathname = usePathname()
   const { t } = useI18n()
-  const page = pathname.split("/")[1] ?? ""
-  const label = PAGES[page] ?? "nav.organizations"
-
+  const place = locate(pathname)
+  if (!place) return null
+  const crumbs: { label: string; href?: string; narrow?: boolean }[] = []
+  if (place.section) crumbs.push({ label: t(place.section) })
+  crumbs.push({
+    label: t(place.item.label),
+    href: place.rest.length > 0 ? place.item.href : undefined,
+    narrow: true,
+  })
+  if (place.rest.length > 0) {
+    const segment = decodeURIComponent(place.rest[0])
+    crumbs.push({
+      label: ID.test(segment) ? t("nav.details") : segment,
+      narrow: true,
+    })
+  }
+  const last = crumbs.length - 1
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        <BreadcrumbItem>
-          {page ? (
-            <BreadcrumbLink render={<Link href="/" />}>opngw</BreadcrumbLink>
-          ) : (
-            <BreadcrumbPage>opngw</BreadcrumbPage>
-          )}
-        </BreadcrumbItem>
-        {page && (
-          <>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t(label)}</BreadcrumbPage>
+        {crumbs.map((crumb, i) => (
+          <React.Fragment key={`${i}-${crumb.label}`}>
+            {i > 0 && (
+              <BreadcrumbSeparator
+                className={crumb.narrow ? undefined : "hidden md:block"}
+              />
+            )}
+            <BreadcrumbItem
+              className={crumb.narrow ? undefined : "hidden md:inline-flex"}
+            >
+              {i === last ? (
+                <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+              ) : crumb.href ? (
+                <BreadcrumbLink render={<Link href={crumb.href} />}>
+                  {crumb.label}
+                </BreadcrumbLink>
+              ) : (
+                <span>{crumb.label}</span>
+              )}
             </BreadcrumbItem>
-          </>
-        )}
+          </React.Fragment>
+        ))}
       </BreadcrumbList>
     </Breadcrumb>
   )

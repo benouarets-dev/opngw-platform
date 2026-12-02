@@ -1,4 +1,3 @@
-import { FingerprintIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -30,7 +29,6 @@ export default async function PlatformSsoPage({
   return (
     <>
       <PageHeader
-        icon={FingerprintIcon}
         title={t("sso.platformTitle")}
         description={t("sso.platformHint")}
       />

@@ -1,13 +1,12 @@
-import { ShieldCheckIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/action-form"
 import { TextField } from "@/components/field"
 import { PageHeader } from "@/components/page-header"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getT } from "@/lib/i18n/server"
 
 import { eraseAccount, exportAccount } from "./actions"
+import { SettingsSection } from "@/components/settings-list"
 
 export const metadata: Metadata = { title: "Data subject requests" }
 
@@ -19,17 +18,10 @@ export default async function PrivacyPage() {
   const t = await getT()
   return (
     <>
-      <PageHeader
-        icon={ShieldCheckIcon}
-        title={t("privacy.title")}
-        description={t("privacy.hint")}
-      />
+      <PageHeader title={t("privacy.title")} description={t("privacy.hint")} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("privacy.export")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 text-sm">
+        <SettingsSection title={t("privacy.export")}>
+          <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-sm">
             <p className="text-muted-foreground">{t("privacy.exportHint")}</p>
             <ActionForm
               action={exportAccount}
@@ -45,13 +37,10 @@ export default async function PrivacyPage() {
                 required
               />
             </ActionForm>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("privacy.erase")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 text-sm">
+          </div>
+        </SettingsSection>
+        <SettingsSection title={t("privacy.erase")}>
+          <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-sm">
             <p className="text-muted-foreground">{t("privacy.eraseHint")}</p>
             <ActionForm
               action={eraseAccount}
@@ -68,8 +57,8 @@ export default async function PrivacyPage() {
                 required
               />
             </ActionForm>
-          </CardContent>
-        </Card>
+          </div>
+        </SettingsSection>
       </div>
     </>
   )

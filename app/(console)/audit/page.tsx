@@ -1,15 +1,14 @@
-import { HistoryIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/action-form"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 import type { AuditVerification } from "@/lib/types"
 
 import { exportAudit } from "./actions"
+import { SettingsSection } from "@/components/settings-list"
 
 export const metadata: Metadata = { title: "Audit log" }
 
@@ -39,11 +38,7 @@ export default async function AuditPage() {
   ]
   return (
     <>
-      <PageHeader
-        icon={HistoryIcon}
-        title={t("audit.title")}
-        description={t("audit.hint")}
-      >
+      <PageHeader title={t("audit.title")} description={t("audit.hint")}>
         <ActionForm
           action={exportAudit}
           submit={t("audit.export")}
@@ -51,16 +46,15 @@ export default async function AuditPage() {
           variant="outline"
         />
       </PageHeader>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            {t("audit.integrity")}
-            <Badge variant={result.ok ? "secondary" : "destructive"}>
-              {result.ok ? t("audit.intact") : t("audit.broken")}
-            </Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 text-sm">
+      <SettingsSection
+        title={t("audit.integrity")}
+        action={
+          <Badge variant={result.ok ? "success" : "destructive"}>
+            {result.ok ? t("audit.intact") : t("audit.broken")}
+          </Badge>
+        }
+      >
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-sm">
           {result.problem && (
             <p className="text-destructive">{result.problem}</p>
           )}
@@ -76,8 +70,8 @@ export default async function AuditPage() {
           <code className="rounded-md bg-muted px-3 py-2 text-xs break-all select-all">
             {result.public_key}
           </code>
-        </CardContent>
-      </Card>
+        </div>
+      </SettingsSection>
     </>
   )
 }

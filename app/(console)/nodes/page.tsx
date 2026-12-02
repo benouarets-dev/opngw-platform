@@ -1,4 +1,3 @@
-import { ServerIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
@@ -71,11 +70,7 @@ export default async function NodesPage({
   })
   return (
     <>
-      <PageHeader
-        icon={ServerIcon}
-        title={t("nodes.title")}
-        description={t("nodes.pageHint")}
-      >
+      <PageHeader title={t("nodes.title")} description={t("nodes.pageHint")}>
         <CreateDialog
           trigger={t("nodes.new")}
           title={t("nodes.new")}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { GitBranchIcon } from "lucide-react"
 
 import { ActionForm } from "@/components/action-form"
 import { PageHeader } from "@/components/page-header"
@@ -49,11 +48,7 @@ export default async function GitHubPage({
       : null
   return (
     <>
-      <PageHeader
-        icon={GitBranchIcon}
-        title={t("github.title")}
-        description={t("github.hint")}
-      />
+      <PageHeader title={t("github.title")} description={t("github.hint")} />
       {app.configured ? (
         <SettingsCard>
           <SettingsRow label={t("github.app")} description={app.slug ?? ""}>

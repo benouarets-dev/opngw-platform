@@ -1,4 +1,3 @@
-import { SettingsIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/action-form"
@@ -7,7 +6,6 @@ import { TextField } from "@/components/field"
 import { PageHeader } from "@/components/page-header"
 import { PasskeyForm } from "@/components/passkey-form"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 
@@ -18,6 +16,7 @@ import {
   removePasskey,
   revokeSession,
 } from "./actions"
+import { SettingsSection } from "@/components/settings-list"
 
 export const metadata: Metadata = { title: "Settings" }
 
@@ -53,12 +52,9 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader icon={SettingsIcon} title={t("settings.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.passkeys")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <PageHeader title={t("settings.title")} />
+      <SettingsSection title={t("settings.passkeys")}>
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
           <DataTable
             columns={[t("settings.passkeyName"), t("settings.lastUsed"), ""]}
             empty="–"
@@ -94,14 +90,11 @@ export default async function SettingsPage() {
               />
             </PasskeyForm>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("sessions.title")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <SettingsSection title={t("sessions.title")}>
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
           <p className="max-w-2xl text-sm text-muted-foreground">
             {t("sessions.hint")}
           </p>
@@ -137,14 +130,11 @@ export default async function SettingsPage() {
               ),
             ])}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("recovery.title")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex max-w-2xl flex-col gap-4 text-sm">
+      <SettingsSection title={t("recovery.title")}>
+        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 text-sm">
           <p className="text-muted-foreground">{t("recovery.hint")}</p>
           <p className="font-medium">
             {t("recovery.remaining", { count: recovery.remaining })}
@@ -154,8 +144,8 @@ export default async function SettingsPage() {
             submit={t("recovery.generate")}
             variant="outline"
           />
-        </CardContent>
-      </Card>
+        </div>
+      </SettingsSection>
     </>
   )
 }

@@ -1,4 +1,3 @@
-import { Building2Icon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/action-form"
@@ -25,11 +24,7 @@ export default async function OrganizationsPage() {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   return (
     <>
-      <PageHeader
-        icon={Building2Icon}
-        title={t("orgs.title")}
-        description={t("orgs.hint")}
-      >
+      <PageHeader title={t("orgs.title")} description={t("orgs.hint")}>
         <CreateDialog
           trigger={t("orgs.new")}
           title={t("orgs.new")}

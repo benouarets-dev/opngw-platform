@@ -1,4 +1,3 @@
-import { UserCogIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
@@ -47,11 +46,7 @@ export default async function AdminsPage({
   const isSuper = me.user.super_admin
   return (
     <>
-      <PageHeader
-        icon={UserCogIcon}
-        title={t("admins.title")}
-        description={t("admins.hint")}
-      >
+      <PageHeader title={t("admins.title")} description={t("admins.hint")}>
         {isSuper && (
           <CreateDialog
             trigger={t("admins.grant")}

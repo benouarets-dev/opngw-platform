@@ -13,12 +13,13 @@ import { PageHeader } from "@/components/page-header"
 import { TextAreaField, TextField } from "@/components/field"
 import { SettingsCard, SettingsRow } from "@/components/settings-list"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 import { getMe } from "@/lib/session"
 
 import { createSecret, deleteSecret, replaceSecret } from "./actions"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { EmptyState } from "@/components/empty-state"
 
 export const metadata: Metadata = { title: "Secret management" }
 
@@ -46,11 +47,7 @@ export default async function SecretsPage() {
 
   return (
     <>
-      <PageHeader
-        icon={KeyRoundIcon}
-        title={t("secrets.title")}
-        description={t("secrets.hint")}
-      >
+      <PageHeader title={t("secrets.title")} description={t("secrets.hint")}>
         <CreateDialog
           trigger={t("secrets.create")}
           title={t("secrets.create")}
@@ -86,23 +83,12 @@ export default async function SecretsPage() {
           />
         </CreateDialog>
       </PageHeader>
-      <Card className="gap-0 border-primary/20 bg-primary/5 py-0">
-        <CardContent className="flex items-start gap-3 py-4">
-          <LockKeyholeIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-          <p className="text-sm text-muted-foreground">
-            {t("secrets.valueHint")}
-          </p>
-        </CardContent>
-      </Card>
+      <Alert variant="info">
+        <LockKeyholeIcon />
+        <AlertDescription>{t("secrets.valueHint")}</AlertDescription>
+      </Alert>
       {secrets.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-            <KeyRoundIcon className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              {t("secrets.empty")}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState icon={KeyRoundIcon} title={t("secrets.empty")} />
       ) : (
         <SettingsCard>
           {secrets.map((secret) => (

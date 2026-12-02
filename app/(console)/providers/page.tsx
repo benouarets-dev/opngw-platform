@@ -7,7 +7,6 @@ import { CreateDialog } from "@/components/create-dialog"
 import { PageHeader } from "@/components/page-header"
 import { SettingsCard, SettingsRow } from "@/components/settings-list"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 import { getMe } from "@/lib/session"
@@ -19,6 +18,7 @@ import {
   type PlatformSecret,
   type ProviderKind,
 } from "./provider-fields"
+import { EmptyState } from "@/components/empty-state"
 
 export const metadata: Metadata = { title: "Infrastructure providers" }
 
@@ -47,7 +47,6 @@ export default async function ProvidersPage() {
   return (
     <>
       <PageHeader
-        icon={CloudIcon}
         title={t("providers.title")}
         description={t("providers.hint")}
       >
@@ -63,14 +62,7 @@ export default async function ProvidersPage() {
         </CreateDialog>
       </PageHeader>
       {providers.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-            <CloudIcon className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              {t("providers.empty")}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState icon={CloudIcon} title={t("providers.empty")} />
       ) : (
         <SettingsCard>
           {providers.map((provider) => {
