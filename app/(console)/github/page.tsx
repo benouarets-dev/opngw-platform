@@ -5,7 +5,7 @@ import { GitBranchIcon } from "lucide-react"
 import { ActionForm } from "@/components/action-form"
 import { PageHeader } from "@/components/page-header"
 import { SettingsCard, SettingsRow } from "@/components/settings-list"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { control, load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 import { getMe } from "@/lib/session"
@@ -58,12 +58,9 @@ export default async function GitHubPage({
         <SettingsCard>
           <SettingsRow label={t("github.app")} description={app.slug ?? ""}>
             {app.html_url && (
-              <a
-                href={app.html_url}
-                className={buttonVariants({ variant: "outline" })}
-              >
+              <Button variant="outline" render={<a href={app.html_url} />}>
                 {t("github.open")}
-              </a>
+              </Button>
             )}
           </SettingsRow>
           <SettingsRow
@@ -102,9 +99,7 @@ export default async function GitHubPage({
               {/* GitHub's manifest flow: a plain form post to github.com. */}
               <form method="post" action={form.url}>
                 <input type="hidden" name="manifest" value={form.manifest} />
-                <button type="submit" className={buttonVariants()}>
-                  {t("github.createButton")}
-                </button>
+                <Button type="submit">{t("github.createButton")}</Button>
               </form>
             </SettingsRow>
           </SettingsCard>
