@@ -1,0 +1,292 @@
+// Types of the opngw management API (see /api/openapi.json?api-version=1 of opngw-control).
+
+export type OrgRole = "owner" | "admin" | "compliance" | "member"
+export type TenantRole = "admin" | "editor" | "operator" | "viewer" | "auditor"
+
+export interface User {
+  id: string
+  email: string
+  display_name: string
+  super_admin: boolean
+  platform_admin: boolean
+  sso_idp_id: string | null
+  created_at: string
+}
+
+export interface Organization {
+  id: string
+  name: string
+  slug: string
+  created_at: string
+}
+
+export interface Tenant {
+  id: string
+  organization_id: string
+  name: string
+  slug: string
+  created_at: string
+}
+
+export interface MeTenant {
+  tenant: Tenant
+  role: TenantRole | null
+}
+
+export interface Me {
+  user: User
+  organizations: {
+    organization: Organization
+    role: OrgRole | null
+    tenants: MeTenant[]
+  }[]
+}
+
+export interface HealthCheck {
+  path?: string
+  expected_status?: number
+  interval_ms?: number
+  timeout_ms?: number
+  unhealthy_threshold?: number
+  healthy_threshold?: number
+  probation_ms?: number
+}
+
+export interface Pool {
+  id: string
+  tenant_id: string
+  name: string
+  targets: string[]
+  health_check: HealthCheck | null
+  tls: boolean
+  updated_at: string
+}
+
+export interface Api {
+  id: string
+  tenant_id: string
+  name: string
+  created_at: string
+}
+
+export interface RouteAccess {
+  public?: boolean
+  api_key?: { scopes: string[] }
+  oauth?: { directory: string; scopes: string[] }
+}
+
+export interface Route {
+  id: string
+  tenant_id: string
+  api_id: string
+  host: string | null
+  prefix: string
+  pool_id: string
+  strip_prefix: boolean
+  access: RouteAccess
+  rate_limits: RateLimit[]
+  updated_at: string
+}
+
+export type RateKey = "ip" | "credential" | "route"
+
+export interface RateLimit {
+  key: RateKey
+  requests: number
+  window_seconds: number
+}
+
+export interface ApiKey {
+  id: string
+  tenant_id: string
+  name: string
+  scopes: string[]
+  created_at: string
+  created_by: string
+  expires_at: string | null
+}
+
+export interface Directory {
+  id: string
+  tenant_id: string
+  name: string
+  issuer: string
+  jwks_uri: string
+  audiences: string[]
+  algorithms: string[]
+  updated_at: string
+}
+
+export interface Deployment {
+  revision: number
+  config_version: number
+  created_at: string
+  created_by: string
+  routes: number
+}
+
+export interface Node {
+  id: string
+  name: string
+  role: "gateway" | "edge" | "runner" | "storage" | "database"
+  created_at: string
+  last_seen_at: string | null
+  software_version: string | null
+  reported_version: number | null
+  report_ok: boolean | null
+  report_error: string | null
+  region: string | null
+  approved: boolean
+  rotate_requested: boolean
+  token_issued_at: string
+}
+
+export interface SetupKey {
+  id: string
+  name: string
+  role: "gateway" | "edge" | "runner" | "storage" | "database"
+  region: string | null
+  expires_at: string
+  max_uses: number
+  uses: number
+  requires_approval: boolean
+  revoked_at: string | null
+  created_at: string
+  state: "active" | "expired" | "used_up" | "revoked"
+}
+
+export interface Rollout {
+  published_version: number
+  revision: number | null
+  required_version: number | null
+  nodes: Node[]
+}
+
+export interface AuditRecord {
+  seq: number
+  id: string
+  at: string
+  actor_user_id: string | null
+  action: string
+  subject: string
+  before: unknown
+  after: unknown
+  hash: string
+}
+
+export interface Member<R> {
+  user: User
+  role: R
+}
+
+export interface Ceremony {
+  ceremony_id: string
+  options: unknown
+}
+
+/** Result of a Server Action used with `useActionState`. */
+export interface FormState {
+  ok?: boolean
+  error?: string
+  /** One-time secret to show after success (node token, invitation link). */
+  secret?: string
+  /** One-time file to save after success (exported key). */
+  download?: { name: string; type: string; base64: string }
+}
+
+export interface CertificateInfo {
+  serial: string
+  profile: "server" | "client" | "node"
+  common_name: string
+  names: string[]
+  not_after: string
+  created_at: string
+  revoked_at: string | null
+}
+
+export interface PublicCertificate {
+  id: string
+  hosts: string[]
+  status: "pending" | "valid" | "failed"
+  not_after: string | null
+  last_error: string | null
+  created_at: string
+}
+
+export interface PkiInfo {
+  configured: boolean
+  acme: boolean
+  authorities: {
+    id: string
+    parent_id: string | null
+    subject: string
+    not_after: string
+    key_online: boolean
+    offline_crl_next_update: string | null
+    pem: string
+  }[]
+}
+
+export interface AcmeServerInfo {
+  directory: string | null
+  eab_keys: { id: string; name: string; created_at: string }[]
+}
+
+export interface Changes {
+  added: number
+  changed: number
+  removed: number
+}
+
+export interface PendingChanges {
+  deployed_revision: number | null
+  apis: Changes
+  pools: Changes
+  routes: Changes
+  discardable: boolean
+}
+
+export interface IdentityProvider {
+  id: string
+  tenant_id: string | null
+  name: string
+  config:
+    | {
+        protocol: "oidc"
+        issuer: string
+        client_id: string
+        scopes: string[]
+        groups_claim: string
+      }
+    | {
+        protocol: "saml"
+        entity_id: string
+        sso_url: string
+        certificates: string[]
+        email_attribute: string
+        name_attribute: string
+        groups_attribute: string
+      }
+  has_secret: boolean
+  enforce_new: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface IdpView {
+  idp: IdentityProvider | null
+  redirect_uri: string
+  saml: { entity_id: string; acs_url: string; metadata: string }
+  certificates: { subject: string; fingerprint: string; not_after: string }[]
+}
+
+/** Result of `GET /audit/verify` (ADR-0037). */
+export interface AuditVerification {
+  ok: boolean
+  broken_at_seq: number | null
+  records: number
+  checkpoints: number
+  problem: string | null
+  last_checkpoint: { seq: number; at: string } | null
+  public_key: string
+}

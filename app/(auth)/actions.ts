@@ -1,0 +1,114 @@
+"use server"
+
+import { redirect } from "next/navigation"
+
+import { bindSso, control, controlSignIn, errorMessage } from "@/lib/control"
+import type { Ceremony, FormState } from "@/lib/types"
+
+// Passkey ceremonies: `…Start` returns the WebAuthn options for the browser, `…Finish` sends the
+// browser's credential to opngw-control, which sets the session cookie that is relayed to the browser.
+
+type Started =
+  | { ok: true; ceremony: Ceremony }
+  | { ok: true; redirect: string }
+  | { ok: false; error: string }
+
+async function start(path: string, body: unknown): Promise<Started> {
+  try {
+    return {
+      ok: true,
+      ceremony: await control<Ceremony>(path, { method: "POST", body }),
+    }
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) }
+  }
+}
+
+async function finish(
+  path: string,
+  ceremonyId: string,
+  credential: unknown
+): Promise<FormState> {
+  try {
+    await controlSignIn(path, { ceremony_id: ceremonyId, credential })
+  } catch (error) {
+    return { error: errorMessage(error) }
+  }
+  redirect("/")
+}
+
+const field = (formData: FormData, name: string) =>
+  String(formData.get(name) ?? "")
+
+type LoginStarted =
+  | ({ method: "passkey" } & Ceremony)
+  | { method: "sso"; redirect: string; state: string }
+
+/** Starts a sign-in: accounts bound to an identity provider are sent there, others use passkeys. */
+async function login(formData: FormData, fallback: boolean): Promise<Started> {
+  try {
+    const started = await control<LoginStarted>("/auth/login/start", {
+      method: "POST",
+      body: {
+        email: field(formData, "email"),
+        fallback,
+        stay_signed_in: formData.get("stay_signed_in") === "on",
+      },
+    })
+    if (started.method === "sso") {
+      await bindSso(started.state)
+      return { ok: true, redirect: started.redirect }
+    }
+    return {
+      ok: true,
+      ceremony: {
+        ceremony_id: started.ceremony_id,
+        options: started.options,
+      },
+    }
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) }
+  }
+}
+
+export async function loginStart(formData: FormData) {
+  return login(formData, false)
+}
+
+/** Passkey fallback for platform admins bound to the platform IdP (`/login/passkey`). */
+export async function loginStartFallback(formData: FormData) {
+  return login(formData, true)
+}
+
+export async function loginFinish(ceremonyId: string, credential: unknown) {
+  return finish("/auth/login/finish", ceremonyId, credential)
+}
+
+export async function setupStart(formData: FormData) {
+  return start("/setup/start", {
+    token: field(formData, "token"),
+    email: field(formData, "email"),
+    display_name: field(formData, "display_name"),
+    organization_name: field(formData, "organization_name"),
+  })
+}
+
+export async function setupFinish(ceremonyId: string, credential: unknown) {
+  return finish("/setup/finish", ceremonyId, credential)
+}
+
+export async function recoveryLogin(
+  _state: FormState,
+  formData: FormData
+): Promise<FormState> {
+  try {
+    await controlSignIn("/auth/recovery", {
+      email: field(formData, "email"),
+      code: field(formData, "code"),
+      stay_signed_in: formData.get("stay_signed_in") === "on",
+    })
+  } catch (error) {
+    return { error: errorMessage(error) }
+  }
+  redirect("/settings")
+}
