@@ -290,3 +290,45 @@ export interface AuditVerification {
   last_checkpoint: { seq: number; at: string } | null
   public_key: string
 }
+
+/** A release of opngw (GitHub release; `prerelease` for the beta channel, ADR-0079). */
+export interface Release {
+  version: string
+  name: string
+  /** Release notes (Markdown). */
+  notes: string
+  published_at: string
+  url: string
+  prerelease: boolean
+}
+
+export type UpdateChannel = "final" | "beta"
+
+/** An update run by the updater container. */
+export interface UpdateJob {
+  id: string
+  version: string
+  channel: UpdateChannel
+  state: "pending" | "running" | "succeeded" | "failed"
+  requested_by: string
+  requested_at: string
+  started_at: string | null
+  finished_at: string | null
+  message: string | null
+  /** Last lines of the installer's output. */
+  log: string
+}
+
+export interface Updates {
+  /** The updater container is set up. */
+  available: boolean
+  current: string
+  channel: UpdateChannel
+  latest: Release | null
+  update_available: boolean
+  releases: Release[]
+  job: UpdateJob | null
+  checked_at: string | null
+  /** GitHub could not be asked. */
+  error: string | null
+}

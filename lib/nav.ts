@@ -1,4 +1,5 @@
 import {
+  ArrowUpCircleIcon,
   Building2Icon,
   CloudIcon,
   FingerprintIcon,
@@ -39,6 +40,7 @@ export const NAV: NavSection[] = [
       { href: "/pki", label: "nodes.tabPki", icon: ShieldCheckIcon },
       { href: "/secrets", label: "nav.secrets", icon: KeyRoundIcon },
       { href: "/github", label: "nav.github", icon: GitBranchIcon },
+      { href: "/updates", label: "nav.updates", icon: ArrowUpCircleIcon },
     ],
   },
   {
