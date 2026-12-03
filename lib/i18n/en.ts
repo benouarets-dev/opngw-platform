@@ -530,6 +530,9 @@ export const en = {
   "auth.backToSignIn": "Back to sign-in",
   "appAuth.metaTitle": "Sign in to the app",
   "search.find": "Find",
+  "nav.agent": "AI agent",
+  "nav.agentSoon": "AI agent – coming soon",
+  "nav.docs": "Docs",
   "nav.createNew": "Create new",
 } as const
 

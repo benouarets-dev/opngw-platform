@@ -541,5 +541,8 @@ export const de: Messages = {
   "auth.backToSignIn": "Zurück zur Anmeldung",
   "appAuth.metaTitle": "In der App anmelden",
   "search.find": "Suchen",
+  "nav.agent": "KI-Agent",
+  "nav.agentSoon": "KI-Agent – kommt bald",
+  "nav.docs": "Doku",
   "nav.createNew": "Neu anlegen",
 }

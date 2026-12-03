@@ -5,10 +5,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { Mark } from "@/components/brand"
-import {
-  SearchCommand,
-  type SearchItem,
-} from "@/components/shell/search-command"
 import { UserMenu } from "@/components/shell/user-menu"
 import {
   Collapsible,
@@ -44,15 +40,6 @@ export function AppSidebar({ me }: { me: Me }) {
   const pathname = usePathname()
   const groups = platformNav(me.user.platform_admin)
   const active = activeLink(groups, pathname)
-  const search: SearchItem[] = groups.flat().flatMap((item) =>
-    (item.children ?? [item]).map((link) => ({
-      title: item.children
-        ? `${t(item.label)} › ${t(link.label)}`
-        : t(link.label),
-      href: link.href,
-      section: t("console.platform"),
-    }))
-  )
 
   return (
     <Sidebar collapsible="icon">
@@ -75,9 +62,6 @@ export function AppSidebar({ me }: { me: Me }) {
                 </span>
               </span>
             </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
-            <SearchCommand items={search} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

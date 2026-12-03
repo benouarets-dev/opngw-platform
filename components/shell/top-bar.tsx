@@ -11,6 +11,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { HelpButtons } from "@/components/shell/help-buttons"
+import {
+  SearchCommand,
+  type SearchItem,
+} from "@/components/shell/search-command"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useI18n } from "@/lib/i18n/client"
 import { activeLink, platformNav } from "@/lib/nav"
@@ -22,7 +27,17 @@ import { activeLink, platformNav } from "@/lib/nav"
 export function TopBar({ admin }: { admin: boolean }) {
   const { t } = useI18n()
   const pathname = usePathname()
-  const active = activeLink(platformNav(admin), pathname)
+  const groups = platformNav(admin)
+  const active = activeLink(groups, pathname)
+  const search: SearchItem[] = groups.flat().flatMap((item) =>
+    (item.children ?? [item]).map((link) => ({
+      title: item.children
+        ? `${t(item.label)} › ${t(link.label)}`
+        : t(link.label),
+      href: link.href,
+      section: t("console.platform"),
+    }))
+  )
   const title = active
     ? active.item.children
       ? `${t(active.item.label)} › ${t(active.link.label)}`
@@ -37,7 +52,7 @@ export function TopBar({ admin }: { admin: boolean }) {
         </span>
       </div>
       <div className="truncate text-sm font-medium">{title}</div>
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-1.5">
         {admin && (
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
@@ -63,6 +78,8 @@ export function TopBar({ admin }: { admin: boolean }) {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        <SearchCommand items={search} />
+        <HelpButtons />
       </div>
     </header>
   )
