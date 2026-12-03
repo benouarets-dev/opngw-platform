@@ -2,16 +2,20 @@ import { KeyRoundIcon, LockKeyholeIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { NewButton } from "@/components/page/new-button"
-import { SearchField } from "@/components/page/data-table"
 import { TextAreaField } from "@/components/page/fields"
+import { ListToolbar } from "@/components/page/list-toolbar"
+import { NameCell } from "@/components/page/name-cell"
 import { PageHeader } from "@/components/page/page-header"
-import { PagedTable } from "@/components/page/paged-table"
+import { Pager } from "@/components/page/pager"
+import { ResourceList } from "@/components/page/resource-list"
 import { RowActions } from "@/components/page/row-actions"
 import { StatusBadge } from "@/components/page/status-badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { load } from "@/lib/control"
 import type { Translate } from "@/lib/i18n"
 import { getLocale, getT } from "@/lib/i18n/server"
+import { listUrl, newestFirst, oneOf } from "@/lib/list"
+import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 
@@ -50,66 +54,109 @@ function ValueField({ t }: { t: Translate }) {
 export default async function SecretsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; sort?: string }>
+  searchParams: Promise<{
+    q?: string
+    page?: string
+    sort?: string
+    status?: string
+  }>
 }) {
   await requirePlatformAdmin()
-  const [t, locale, { q, page, sort }, secrets] = await Promise.all([
+  const [t, locale, query, secrets] = await Promise.all([
     getT(),
     getLocale(),
     searchParams,
     load<PlatformSecret[]>("/platform/secrets"),
   ])
-  const dateTime = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
-  const shown = secrets.filter((s) => matches(q, s.name, s.description))
+  const { q } = query
+  const sort = oneOf(["newest", "updated"] as const, query.sort)
+  const status = oneOf(["stored", "empty"] as const, query.status)
+  const state = { q, sort, status }
+  const url = listUrl(state)
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
+  const list = paginate(
+    secrets
+      .filter((s) => matches(q, s.name, s.description))
+      .filter((s) => !status || s.has_value === (status === "stored"))
+      .sort((a, b) =>
+        sort === "newest"
+          ? newestFirst(a.created_at, b.created_at)
+          : sort === "updated"
+            ? newestFirst(a.updated_at, b.updated_at)
+            : a.name.localeCompare(b.name)
+      ),
+    query.page
+  )
+  const newSecret = (
+    <NewButton href="/secrets/new">{t("secrets.create")}</NewButton>
+  )
 
   return (
     <>
       <PageHeader title={t("secrets.title")} description={t("secrets.hint")}>
-        <NewButton href="/secrets/new">{t("secrets.create")}</NewButton>
+        {newSecret}
       </PageHeader>
       <Alert>
         <LockKeyholeIcon />
         <AlertDescription>{t("secrets.valueHint")}</AlertDescription>
       </Alert>
-      <PagedTable
+      <ResourceList
         id="platform-secrets"
-        page={page}
-        params={{ q }}
-        sort={{ value: sort }}
         toolbar={
-          secrets.length > 0 && (
-            <SearchField
-              placeholder={t("search.table")}
-              value={q}
-              keep={{ sort }}
-            />
-          )
+          <ListToolbar
+            state={state}
+            filters={[
+              {
+                param: "status",
+                options: [
+                  { value: "stored", label: t("secrets.stored") },
+                  { value: "empty", label: t("secrets.noValue") },
+                ],
+              },
+            ]}
+            sorts={[
+              { label: t("common.name") },
+              { value: "newest", label: t("filter.newest") },
+              { value: "updated", label: t("filter.updated") },
+            ]}
+          />
         }
+        filtered={!!q || !!status}
         columns={[
-          { id: "name", header: t("secrets.name"), sortable: true },
+          {
+            id: "name",
+            header: t("secrets.name"),
+            sortHref: url({ sort: undefined }),
+            sorted: !sort ? "asc" : undefined,
+          },
           { id: "description", header: t("secrets.description") },
-          { id: "updated", header: t("secrets.updated"), sortable: true },
-          { id: "status", header: t("nodes.status") },
-          { id: "actions", header: "", align: "right", className: "w-12" },
+          { id: "status", header: t("common.status") },
+          {
+            id: "created",
+            header: t("common.created"),
+            sortHref: url({ sort: "newest" }),
+            sorted: sort === "newest" ? "desc" : undefined,
+          },
+          {
+            id: "updated",
+            header: t("secrets.updated"),
+            sortHref: url({ sort: "updated" }),
+            sorted: sort === "updated" ? "desc" : undefined,
+          },
+          { id: "actions", header: "", align: "right", className: "w-0" },
         ]}
-        rows={shown.map((secret) => ({
+        footer={<Pager page={list.page} total={list.total} params={state} />}
+        rows={list.rows.map((secret) => ({
           id: secret.id,
-          sortValues: { name: secret.name, updated: secret.updated_at },
           cells: {
-            name: (
-              <span className="font-mono text-xs font-medium">
-                {secret.name}
-              </span>
-            ),
+            name: <NameCell icon={KeyRoundIcon}>{secret.name}</NameCell>,
+            created: date.format(new Date(secret.created_at)),
             description: (
               <span className="text-muted-foreground">
                 {secret.description || "–"}
               </span>
             ),
-            updated: dateTime.format(new Date(secret.updated_at)),
+            updated: date.format(new Date(secret.updated_at)),
             status: secret.has_value ? (
               <StatusBadge tone="success">{t("secrets.stored")}</StatusBadge>
             ) : (
@@ -139,8 +186,9 @@ export default async function SecretsPage({
             ),
           },
         }))}
-        empty={q ? t("search.noResults") : t("secrets.empty")}
+        empty={t("secrets.empty")}
         emptyIcon={KeyRoundIcon}
+        emptyAction={newSecret}
       />
     </>
   )

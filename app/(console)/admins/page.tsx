@@ -1,16 +1,19 @@
-import { UserCogIcon } from "lucide-react"
+import { UserCogIcon, UserIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { NewButton } from "@/components/page/new-button"
-import { SearchField } from "@/components/page/data-table"
+import { ListToolbar } from "@/components/page/list-toolbar"
+import { NameCell } from "@/components/page/name-cell"
 import { PageHeader } from "@/components/page/page-header"
-import { PagedTable } from "@/components/page/paged-table"
+import { Pager } from "@/components/page/pager"
+import { ResourceList } from "@/components/page/resource-list"
 import { RowActions } from "@/components/page/row-actions"
-import { UserAvatar } from "@/components/shell/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { load } from "@/lib/control"
 import { getT } from "@/lib/i18n/server"
+import { listUrl, oneOf } from "@/lib/list"
+import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { User } from "@/lib/types"
@@ -41,57 +44,86 @@ export default async function AdminsPage({
     getT(),
     load<{ user: User }[]>("/platform/admins"),
   ])
-  const rows = admins.filter((a) =>
-    matches(query.q, a.user.email, a.user.display_name)
+  const sort = oneOf(["role"] as const, query.sort)
+  const role = oneOf(["super", "platform"] as const, query.role)
+  const state = { q: query.q, sort, role }
+  const url = listUrl(state)
+  const list = paginate(
+    admins
+      .filter((a) => matches(query.q, a.user.email, a.user.display_name))
+      .filter((a) => !role || a.user.super_admin === (role === "super"))
+      .sort(
+        (a, b) =>
+          (sort === "role"
+            ? Number(b.user.super_admin) - Number(a.user.super_admin)
+            : 0) || a.user.display_name.localeCompare(b.user.display_name)
+      ),
+    query.page
+  )
+  const newAdmin = isSuper && (
+    <NewButton href="/admins/new">{t("admins.grant")}</NewButton>
   )
 
   return (
     <>
       <PageHeader title={t("admins.title")} description={t("admins.hint")}>
-        {isSuper && (
-          <NewButton href="/admins/new">{t("admins.grant")}</NewButton>
-        )}
+        {newAdmin}
       </PageHeader>
-      <PagedTable
+      <ResourceList
         id="admins"
-        page={query.page}
-        params={{ q: query.q }}
-        sort={{ value: query.sort }}
         toolbar={
-          <SearchField
-            placeholder={t("search.table")}
-            value={query.q}
-            keep={{ sort: query.sort }}
+          <ListToolbar
+            state={state}
+            filters={[
+              {
+                param: "role",
+                label: t("common.role"),
+                options: [
+                  { value: "super", label: t("admins.super") },
+                  { value: "platform", label: t("admins.platform") },
+                ],
+              },
+            ]}
+            sorts={[
+              { label: t("common.name") },
+              { value: "role", label: t("common.role") },
+            ]}
           />
         }
+        filtered={!!query.q || !!role}
         columns={[
-          { id: "name", header: t("common.name"), sortable: true },
-          { id: "email", header: t("common.email"), sortable: true },
-          { id: "role", header: t("common.role"), sortable: true },
-          { id: "actions", header: "", align: "right", className: "w-12" },
-        ]}
-        rows={rows.map(({ user }) => ({
-          id: user.id,
-          sortValues: {
-            name: user.display_name,
-            email: user.email,
-            role: user.super_admin ? 0 : 1,
+          {
+            id: "name",
+            header: t("common.name"),
+            sortHref: url({ sort: undefined }),
+            sorted: !sort ? "asc" : undefined,
           },
+          { id: "email", header: t("common.email") },
+          {
+            id: "role",
+            header: t("common.role"),
+            sortHref: url({ sort: "role" }),
+            sorted: sort === "role" ? "asc" : undefined,
+          },
+          { id: "actions", header: "", align: "right", className: "w-0" },
+        ]}
+        footer={<Pager page={list.page} total={list.total} params={state} />}
+        rows={list.rows.map(({ user }) => ({
+          id: user.id,
           cells: {
             name: (
-              <span className="flex items-center gap-2 font-medium">
-                <UserAvatar
-                  name={user.display_name}
-                  email={user.email}
-                  className="size-6"
-                />
+              <NameCell
+                icon={UserIcon}
+                extra={
+                  user.id === me.user.id && (
+                    <Badge variant="secondary">{t("admins.you")}</Badge>
+                  )
+                }
+              >
                 {user.display_name}
-                {user.id === me.user.id && (
-                  <Badge variant="secondary">{t("admins.you")}</Badge>
-                )}
-              </span>
+              </NameCell>
             ),
-            email: user.email,
+            email: <span className="text-muted-foreground">{user.email}</span>,
             role: user.super_admin ? (
               <Badge>{t("admins.super")}</Badge>
             ) : (
@@ -124,6 +156,7 @@ export default async function AdminsPage({
         }))}
         empty={t("search.noResults")}
         emptyIcon={UserCogIcon}
+        emptyAction={newAdmin}
       />
     </>
   )

@@ -561,4 +561,5 @@ export const de: Messages = {
   "common.status": "Status",
   "orgs.tenants": "Tenants",
   "nodes.filterApproved": "Freigegeben",
+  "filter.updated": "Zuletzt geändert",
 }
