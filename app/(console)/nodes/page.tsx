@@ -2,6 +2,8 @@ import { BanIcon, KeyRoundIcon, ServerIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
+import { MetricCell } from "@/components/opngw/metric-cell"
+import { MetricStrip } from "@/components/opngw/metric-strip"
 import { ActionForm } from "@/components/page/action-form"
 import { Code } from "@/components/page/code"
 import { LinkTabs } from "@/components/page/link-tabs"
@@ -13,7 +15,6 @@ import { Pager } from "@/components/page/pager"
 import { ResourceCard } from "@/components/page/resource-grid"
 import { ResourceList } from "@/components/page/resource-list"
 import { RowActions } from "@/components/page/row-actions"
-import { StatCards } from "@/components/page/stat-cards"
 import { StatusBadge } from "@/components/page/status-badge"
 import type { View } from "@/components/page/view-toggle"
 import { Badge } from "@/components/ui/badge"
@@ -350,25 +351,24 @@ function NodesTab({
     node.last_seen_at ? format(node.last_seen_at) : t("nodes.never")
   return (
     <>
-      <StatCards
-        items={[
-          { label: t("nodes.title"), value: nodes.length },
-          {
-            label: t("nodes.inSyncCount"),
-            value: `${inSync.length} / ${approved.length}`,
-            tone:
-              approved.length > 0 && inSync.length === approved.length
-                ? "success"
-                : "default",
-          },
-          {
-            label: t("nodes.pendingCount"),
-            value: nodes.length - approved.length,
-            tone: nodes.length > approved.length ? "warning" : "default",
-          },
-          { label: t("nodes.configVersion"), value: sync.version },
-        ]}
-      />
+      <MetricStrip title={t("common.atAGlance")}>
+        <MetricCell label={t("nodes.title")} value={nodes.length} />
+        <MetricCell
+          label={t("nodes.inSyncCount")}
+          value={`${inSync.length} / ${approved.length}`}
+          tone={
+            approved.length > 0 && inSync.length === approved.length
+              ? "success"
+              : "default"
+          }
+        />
+        <MetricCell
+          label={t("nodes.pendingCount")}
+          value={nodes.length - approved.length}
+          tone={nodes.length > approved.length ? "warning" : "default"}
+        />
+        <MetricCell label={t("nodes.configVersion")} value={sync.version} />
+      </MetricStrip>
       <p className="text-sm text-muted-foreground">{t("nodes.hint")}</p>
       <ResourceList
         view={view}

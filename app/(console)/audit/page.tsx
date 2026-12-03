@@ -1,10 +1,11 @@
 import { AlertCircleIcon, DownloadIcon } from "lucide-react"
 import type { Metadata } from "next"
 
+import { MetricCell } from "@/components/opngw/metric-cell"
+import { MetricStrip } from "@/components/opngw/metric-strip"
 import { ActionForm } from "@/components/page/action-form"
 import { Code } from "@/components/page/code"
 import { PageHeader } from "@/components/page/page-header"
-import { StatCards } from "@/components/page/stat-cards"
 import { StatusBadge } from "@/components/page/status-badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -57,32 +58,30 @@ export default async function AuditPage() {
           <AlertDescription>{audit.problem}</AlertDescription>
         </Alert>
       )}
-      <StatCards
-        items={[
-          {
-            label: t("audit.integrity"),
-            value: audit.ok ? t("audit.intact") : t("audit.broken"),
-            tone: audit.ok ? "success" : "danger",
-          },
-          {
-            label: t("audit.records"),
-            value: formatNumber.format(audit.records),
-          },
-          {
-            label: t("audit.checkpoints"),
-            value: formatNumber.format(audit.checkpoints),
-          },
-          {
-            label: t("audit.lastCheckpoint"),
-            value: audit.last_checkpoint
-              ? `#${audit.last_checkpoint.seq}`
-              : "–",
-            hint: audit.last_checkpoint
+      <MetricStrip title={t("common.atAGlance")}>
+        <MetricCell
+          label={t("audit.integrity")}
+          value={audit.ok ? t("audit.intact") : t("audit.broken")}
+          tone={audit.ok ? "success" : "danger"}
+        />
+        <MetricCell
+          label={t("audit.records")}
+          value={formatNumber.format(audit.records)}
+        />
+        <MetricCell
+          label={t("audit.checkpoints")}
+          value={formatNumber.format(audit.checkpoints)}
+        />
+        <MetricCell
+          label={t("audit.lastCheckpoint")}
+          value={audit.last_checkpoint ? `#${audit.last_checkpoint.seq}` : "–"}
+          hint={
+            audit.last_checkpoint
               ? dateTime.format(new Date(audit.last_checkpoint.at))
-              : undefined,
-          },
-        ]}
-      />
+              : undefined
+          }
+        />
+      </MetricStrip>
       <Card>
         <CardHeader>
           <CardTitle>{t("audit.publicKey")}</CardTitle>

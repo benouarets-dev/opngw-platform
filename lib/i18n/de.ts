@@ -24,6 +24,7 @@ export const de: Messages = {
   "common.secret": "Geheimer Wert",
   "common.delete": "Löschen",
   "common.name": "Name",
+  "common.atAGlance": "Auf einen Blick",
   "common.email": "E-Mail",
   "common.role": "Rolle",
   "common.saving": "Speichern …",

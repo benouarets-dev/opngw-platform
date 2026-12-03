@@ -22,6 +22,7 @@ export const en = {
   "common.secret": "Secret value",
   "common.delete": "Delete",
   "common.name": "Name",
+  "common.atAGlance": "At a glance",
   "common.email": "E-mail",
   "common.role": "Role",
   "common.saving": "Saving…",
