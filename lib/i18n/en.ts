@@ -456,7 +456,77 @@ export const en = {
   "error.notFound": "Page not found",
   "error.notFoundHint": "This page does not exist, or you cannot see it.",
   "error.home": "Back to the start",
-  "overview.openLiveView": "Live view",
+  "orgs.empty": "No organizations yet",
+  "orgs.emptyHint": "Create the first organization; its tenants follow.",
+  "orgs.summary": "{count} tenants · created {date}",
+  "orgs.createTenantIn": "New tenant in {name}",
+  "search.noResults": "Nothing matches the search.",
+  "nodes.inSyncCount": "In sync",
+  "nodes.pendingCount": "Awaiting approval",
+  "nodes.configVersion": "Configuration version",
+  "nodes.deleteConfirm":
+    "Delete node {name}? It can no longer fetch its configuration; register it again to bring it back.",
+  "pki.disabled": "The PKI is disabled",
+  "pki.ca": "CA",
+  "pki.subject": "Subject",
+  "pki.key": "Key",
+  "pki.crl": "Root CRL",
+  "pki.empty":
+    "No certificate authorities yet. Set up the certificate authority first.",
+  "pki.offlineConfirmDialog":
+    "The root key is deleted from the control plane. Without the downloaded file and its password it is lost for good.",
+  "pki.passwordPlain": "Password",
+  "secrets.noValue": "No value",
+  "secrets.replaceTitle": "Replace value: {name}",
+  "github.connected": "Connected",
+  "github.notConnected": "Not connected",
+  "github.slug": "Name on GitHub",
+  "github.appId": "App ID",
+  "github.disconnectHint":
+    "Removes the app's credentials from opngw and every tenant's connection.",
+  "admins.you": "you",
+  "admins.revokeConfirm":
+    "Remove {name} as platform admin? The account stays; it only loses access to this console.",
+  "sso.atIdp": "At the identity provider",
+  "sso.atIdpHint":
+    "Register opngw with these values, then enter the provider's details below.",
+  "sso.samlHint": "SAML 2.0: metadata, attributes and enforcement.",
+  "sso.oidcHint": "OpenID Connect: issuer, client and scopes.",
+  "sso.disconnectHint": "Bound accounts sign in with passkeys again.",
+  "sso.membersHint":
+    "Platform admins and how they sign in. The super admin is never forced.",
+  "sso.noMembers": "No platform admins.",
+  "sso.connected": "Connected",
+  "sso.notConnected": "Not connected",
+  "audit.publicKey": "Public key of the control plane",
+  "audit.exportTitle": "Export",
+  "audit.exportHint":
+    "Every record and signed checkpoint as one JSON Lines file.",
+  "settings.hint": "Your passkeys, sessions and recovery codes.",
+  "settings.sections": "Sections",
+  "settings.passkeysHint":
+    "You sign in with these passkeys. Keep at least two, e.g. on your laptop and your phone.",
+  "settings.created": "Added",
+  "settings.removePasskeyConfirm":
+    "Delete the passkey {name}? This device can no longer sign in with it.",
+  "settings.noPasskeys": "No passkeys.",
+  "settings.passkeyAdded": "Passkey added",
+  "sessions.revokeConfirm":
+    "Sign out this session? The device has to sign in again.",
+  "sessions.empty": "No sessions.",
+  "recovery.generateConfirm":
+    "Generate new recovery codes? The current codes stop working.",
+  "providers.editHint":
+    "Change the type, credential secret or settings and save at the last step.",
+  "providers.delete": "Delete provider",
+  "providers.json": "JSON",
+  "common.dangerZone": "Danger zone",
+  "console.platformShort": "Platform",
+  "nav.home": "Start",
+  "nav.account": "Account settings",
+  "nav.security": "Security",
+  "auth.backToSignIn": "Back to sign-in",
+  "appAuth.metaTitle": "Sign in to the app",
 } as const
 
 export type MessageKey = keyof typeof en

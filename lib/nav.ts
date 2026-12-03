@@ -1,158 +1,143 @@
-import {
-  ArrowUpCircleIcon,
-  Building2Icon,
-  CloudIcon,
-  FileLockIcon,
-  FingerprintIcon,
-  GitBranchIcon,
-  HistoryIcon,
-  KeyRoundIcon,
-  type LucideIcon,
-  ServerIcon,
-  SettingsIcon,
-  ShieldCheckIcon,
-  UserCogIcon,
-} from "lucide-react"
-
 import type { MessageKey } from "@/lib/i18n"
 
-// The platform console's navigation: the one source for the sidebar, the breadcrumb and the quick
+// Navigation of the platform console (Vercel style): sections as tabs under the top bar, the pages
+// of a section as a sub-navigation on the left. One source for tabs, sub-navigation and the quick
 // search. Everything except the account settings is for platform admins.
 
-/** A page; links with `?tab=` select a tab of their page. */
-export interface NavLink {
+/** A page of a section. `match` lists further path prefixes that belong to it. */
+export interface NavPage {
   href: string
   label: MessageKey
+  match?: string[]
 }
 
-/** A sidebar entry: a page, or a page with tabs (`children`). */
-export interface NavItem extends NavLink {
-  icon: LucideIcon
-  children?: NavLink[]
-}
-
+/** A tab of the top navigation. */
 export interface NavSection {
-  label?: MessageKey
-  items: NavItem[]
+  key: string
+  label: MessageKey
+  href: string
+  pages: NavPage[]
+  /** Only the section's own path (the start page), not its sub-paths. */
+  exact?: boolean
 }
 
-const SETTINGS: NavItem = {
-  href: "/settings",
+const SETTINGS: NavSection = {
+  key: "settings",
   label: "nav.settings",
-  icon: SettingsIcon,
+  href: "/settings",
+  pages: [{ href: "/settings", label: "nav.settings" }],
 }
 
-/** The navigation of a person; only platform admins see the platform's pages. */
-export function platformNav(admin: boolean): NavSection[] {
-  if (!admin) return [{ label: "nav.manage", items: [SETTINGS] }]
+/** The sections a person sees; only platform admins see the platform's pages. */
+export function platformSections(admin: boolean): NavSection[] {
+  if (!admin) return [SETTINGS]
   return [
-    { items: [{ href: "/", label: "nav.organizations", icon: Building2Icon }] },
     {
+      key: "organizations",
+      label: "nav.organizations",
+      href: "/",
+      exact: true,
+      pages: [{ href: "/", label: "nav.organizations" }],
+    },
+    {
+      key: "infrastructure",
       label: "nav.infrastructure",
-      items: [
-        { href: "/providers", label: "nav.providers", icon: CloudIcon },
-        {
-          href: "/nodes",
-          label: "nav.nodes",
-          icon: ServerIcon,
-          children: [
-            { href: "/nodes?tab=nodes", label: "nodes.tabNodes" },
-            { href: "/nodes?tab=setup-keys", label: "nodes.tabSetupKeys" },
-          ],
-        },
-        { href: "/pki", label: "nodes.tabPki", icon: FileLockIcon },
-        { href: "/secrets", label: "nav.secrets", icon: KeyRoundIcon },
-        { href: "/github", label: "nav.github", icon: GitBranchIcon },
-        { href: "/updates", label: "nav.updates", icon: ArrowUpCircleIcon },
+      href: "/nodes",
+      pages: [
+        { href: "/nodes", label: "nav.nodes" },
+        { href: "/providers", label: "nav.providers" },
+        { href: "/secrets", label: "nav.secrets" },
       ],
     },
     {
+      key: "security",
+      label: "nav.security",
+      href: "/pki",
+      pages: [
+        { href: "/pki", label: "nodes.tabPki" },
+        { href: "/sso", label: "nav.platformSso" },
+      ],
+    },
+    {
+      key: "access",
       label: "nav.access",
-      items: [
-        { href: "/admins", label: "nav.admins", icon: UserCogIcon },
-        { href: "/sso", label: "nav.platformSso", icon: FingerprintIcon },
-      ],
+      href: "/admins",
+      pages: [{ href: "/admins", label: "nav.admins" }],
     },
     {
-      label: "nav.manage",
-      items: [
-        { href: "/audit", label: "nav.audit", icon: HistoryIcon },
-        { href: "/privacy", label: "nav.privacy", icon: ShieldCheckIcon },
-        SETTINGS,
-      ],
+      key: "github",
+      label: "nav.github",
+      href: "/github",
+      pages: [{ href: "/github", label: "nav.github" }],
     },
+    {
+      key: "updates",
+      label: "nav.updates",
+      href: "/updates",
+      pages: [{ href: "/updates", label: "nav.updates" }],
+    },
+    {
+      key: "audit",
+      label: "nav.audit",
+      href: "/audit",
+      pages: [{ href: "/audit", label: "nav.audit" }],
+    },
+    {
+      key: "privacy",
+      label: "nav.privacy",
+      href: "/privacy",
+      pages: [{ href: "/privacy", label: "nav.privacy" }],
+    },
+    SETTINGS,
   ]
 }
 
-/** Pages below a navigation entry that have their own name in the breadcrumb. */
-const SUB_PAGES: Record<string, MessageKey> = {
-  "/providers/new": "providers.create",
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
-
-/** The name of a page below a navigation entry (wizards, detail pages). */
-export function subPageLabel(
-  pathname: string,
-  segment: string
-): { key: MessageKey } | { text: string } {
-  if (SUB_PAGES[pathname]) return { key: SUB_PAGES[pathname] }
-  if (pathname.startsWith("/providers/") && UUID.test(segment))
-    return { key: "providers.edit" }
-  if (UUID.test(segment)) return { key: "nav.details" }
-  return { text: decodeURIComponent(segment) }
-}
-
-const pathOf = (href: string) => href.split("?")[0]
-const tabOf = (href: string) =>
-  new URLSearchParams(href.split("?")[1] ?? "").get("tab")
-
-/** Whether a link's path is the page of `pathname` (or one of its sub-pages); `/` only exactly. */
-function onPath(path: string, pathname: string) {
-  return path === "/"
+const under = (pathname: string, path: string) =>
+  path === "/"
     ? pathname === "/"
     : pathname === path || pathname.startsWith(`${path}/`)
-}
 
-/** Whether a nav link is the current page (and tab; the first tab is the default). */
-export function isActive(
-  href: string,
-  pathname: string,
-  tab: string | null,
-  siblings: NavLink[] = []
-): boolean {
-  if (!onPath(pathOf(href), pathname)) return false
-  const linkTab = tabOf(href)
-  if (!linkTab) return true
-  return (tab ?? tabOf(siblings[0]?.href ?? "")) === linkTab
-}
-
-/** Where a path sits in the navigation. */
-export interface Place {
-  section?: MessageKey
-  page: NavItem
-  tab?: NavLink
-  /** Path segments below the page (wizards, detail pages). */
-  rest: string[]
-}
-
-export function locate(
-  sections: NavSection[],
-  pathname: string,
-  tab: string | null
-): Place | undefined {
-  for (const section of sections) {
-    for (const item of section.items) {
-      if (!onPath(item.href, pathname)) continue
-      const rest =
-        item.href === "/"
-          ? []
-          : pathname.slice(item.href.length).split("/").filter(Boolean)
-      const selected = item.children
-        ? (item.children.find((c) => tabOf(c.href) === tab) ?? item.children[0])
-        : undefined
-      return { section: section.label, page: item, tab: selected, rest }
+function best<T>(
+  candidates: { item: T; paths: string[]; exact?: boolean }[],
+  pathname: string
+): T | undefined {
+  let found: { item: T; length: number } | undefined
+  for (const c of candidates) {
+    for (const path of c.paths) {
+      const hit = c.exact ? pathname === path : under(pathname, path)
+      if (hit && (!found || path.length > found.length))
+        found = { item: c.item, length: path.length }
     }
   }
-  return undefined
+  return found?.item
+}
+
+/** The section of a path. */
+export function currentSection(
+  sections: NavSection[],
+  pathname: string
+): NavSection | undefined {
+  return best(
+    sections.map((s) => ({
+      item: s,
+      exact: s.exact,
+      paths: s.pages.flatMap((p) => [p.href, ...(p.match ?? [])]),
+    })),
+    pathname
+  )
+}
+
+/** The page of a section a path belongs to (longest prefix). */
+export function currentPage(
+  section: NavSection,
+  pathname: string
+): NavPage | undefined {
+  return best(
+    section.pages.map((p) => ({
+      item: p,
+      exact: section.exact,
+      paths: [p.href, ...(p.match ?? [])],
+    })),
+    pathname
+  )
 }

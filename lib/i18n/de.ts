@@ -467,5 +467,75 @@ export const de: Messages = {
   "error.notFoundHint":
     "Diese Seite gibt es nicht, oder du kannst sie nicht sehen.",
   "error.home": "Zur Startseite",
-  "overview.openLiveView": "Live-Ansicht",
+  "orgs.empty": "Noch keine Organisationen",
+  "orgs.emptyHint": "Lege die erste Organisation an; ihre Tenants folgen.",
+  "orgs.summary": "{count} Tenants · angelegt am {date}",
+  "orgs.createTenantIn": "Neuer Tenant in {name}",
+  "search.noResults": "Nichts passt zur Suche.",
+  "nodes.inSyncCount": "Synchron",
+  "nodes.pendingCount": "Warten auf Freigabe",
+  "nodes.configVersion": "Konfigurationsversion",
+  "nodes.deleteConfirm":
+    "Node {name} löschen? Er kann seine Konfiguration nicht mehr abrufen; registriere ihn neu, um ihn zurückzuholen.",
+  "pki.disabled": "Die PKI ist deaktiviert",
+  "pki.ca": "CA",
+  "pki.subject": "Subject",
+  "pki.key": "Schlüssel",
+  "pki.crl": "Root-CRL",
+  "pki.empty":
+    "Noch keine Zertifizierungsstellen. Richte zuerst die Zertifizierungsstelle ein.",
+  "pki.offlineConfirmDialog":
+    "Der Root-Schlüssel wird von der Control Plane gelöscht. Ohne die heruntergeladene Datei und ihr Passwort ist er endgültig verloren.",
+  "pki.passwordPlain": "Passwort",
+  "secrets.noValue": "Kein Wert",
+  "secrets.replaceTitle": "Wert ersetzen: {name}",
+  "github.connected": "Verbunden",
+  "github.notConnected": "Nicht verbunden",
+  "github.slug": "Name auf GitHub",
+  "github.appId": "App-ID",
+  "github.disconnectHint":
+    "Entfernt die Zugangsdaten der App aus opngw und die Verbindungen aller Tenants.",
+  "admins.you": "du",
+  "admins.revokeConfirm":
+    "{name} als Plattform-Admin entfernen? Das Konto bleibt; es verliert nur den Zugang zu dieser Console.",
+  "sso.atIdp": "Beim Identity Provider",
+  "sso.atIdpHint":
+    "Registriere opngw mit diesen Werten und trage dann die Angaben des Providers unten ein.",
+  "sso.samlHint": "SAML 2.0: Metadaten, Attribute und Erzwingung.",
+  "sso.oidcHint": "OpenID Connect: Issuer, Client und Scopes.",
+  "sso.disconnectHint": "Gebundene Konten melden sich wieder mit Passkeys an.",
+  "sso.membersHint":
+    "Plattform-Admins und wie sie sich anmelden. Der Super-Admin wird nie gezwungen.",
+  "sso.noMembers": "Keine Plattform-Admins.",
+  "sso.connected": "Verbunden",
+  "sso.notConnected": "Nicht verbunden",
+  "audit.publicKey": "Öffentlicher Schlüssel der Control Plane",
+  "audit.exportTitle": "Export",
+  "audit.exportHint":
+    "Alle Einträge und signierten Checkpoints als eine JSON-Lines-Datei.",
+  "settings.hint": "Deine Passkeys, Sitzungen und Wiederherstellungscodes.",
+  "settings.sections": "Abschnitte",
+  "settings.passkeysHint":
+    "Mit diesen Passkeys meldest du dich an. Behalte mindestens zwei, z. B. auf Laptop und Smartphone.",
+  "settings.created": "Hinzugefügt",
+  "settings.removePasskeyConfirm":
+    "Passkey {name} löschen? Dieses Gerät kann sich damit nicht mehr anmelden.",
+  "settings.noPasskeys": "Keine Passkeys.",
+  "settings.passkeyAdded": "Passkey hinzugefügt",
+  "sessions.revokeConfirm":
+    "Diese Sitzung abmelden? Das Gerät muss sich neu anmelden.",
+  "sessions.empty": "Keine Sitzungen.",
+  "recovery.generateConfirm":
+    "Neue Wiederherstellungscodes erzeugen? Die bisherigen Codes funktionieren dann nicht mehr.",
+  "providers.editHint":
+    "Ändere Typ, Zugangs-Secret oder Einstellungen und speichere im letzten Schritt.",
+  "providers.delete": "Provider löschen",
+  "providers.json": "JSON",
+  "common.dangerZone": "Gefahrenbereich",
+  "console.platformShort": "Plattform",
+  "nav.home": "Start",
+  "nav.account": "Kontoeinstellungen",
+  "nav.security": "Sicherheit",
+  "auth.backToSignIn": "Zurück zur Anmeldung",
+  "appAuth.metaTitle": "In der App anmelden",
 }
