@@ -539,6 +539,16 @@ export const en = {
   "nav.agentSoon": "AI agent – coming soon",
   "nav.docs": "Docs",
   "nav.createNew": "Create new",
+  "filter.title": "Filter and sort",
+  "filter.by": "Filter by",
+  "filter.all": "All",
+  "filter.sortBy": "Sort by",
+  "filter.newest": "Newest",
+  "view.grid": "Grid",
+  "view.list": "List",
+  "common.created": "Created",
+  "common.status": "Status",
+  "orgs.tenants": "Tenants",
 } as const
 
 export type MessageKey = keyof typeof en

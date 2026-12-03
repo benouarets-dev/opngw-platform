@@ -28,6 +28,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useI18n } from "@/lib/i18n/client"
 import type { FormState } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -76,6 +81,8 @@ function ConfirmSubmit({
   form,
   variant,
   size,
+  className,
+  destructive = variant === "destructive",
 }: {
   children: React.ReactNode
   confirm: string
@@ -83,6 +90,9 @@ function ConfirmSubmit({
   form: React.RefObject<HTMLFormElement | null>
   variant?: ButtonProps["variant"]
   size?: ButtonProps["size"]
+  className?: string
+  /** A destructive confirmation, also when the trigger itself is a plain icon. */
+  destructive?: boolean
 }) {
   const { t } = useI18n()
   const { pending } = useFormStatus()
@@ -96,6 +106,7 @@ function ConfirmSubmit({
             disabled={pending}
             variant={variant}
             size={size}
+            className={className}
           />
         }
       >
@@ -110,7 +121,7 @@ function ConfirmSubmit({
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
-            variant={variant === "destructive" ? "destructive" : "default"}
+            variant={destructive ? "destructive" : "default"}
             onClick={() => {
               setOpen(false)
               form.current?.requestSubmit()
@@ -184,6 +195,7 @@ export function ActionForm({
   description,
   hint,
   danger,
+  icon,
   layout,
 }: {
   action: Action
@@ -207,6 +219,8 @@ export function ActionForm({
   hint?: React.ReactNode
   /** A destructive card (danger zone). */
   danger?: boolean
+  /** An icon-only submit (row actions): `submit` becomes its tooltip and accessible name. */
+  icon?: React.ReactNode
   /**
    * Lays the form out yourself (create pages): receives the outcome (error, one-time secret), the
    * submit button and whether the action succeeded with something to show (`done`).
@@ -230,21 +244,58 @@ export function ActionForm({
     },
     {} as FormState
   )
-  const button = hideSubmit ? null : confirm ? (
+  const label = icon ? (
+    <>
+      {icon}
+      <span className="sr-only">{submit}</span>
+    </>
+  ) : (
+    submit
+  )
+  // Icon actions have no background; a destructive one shows only a red icon.
+  const quietDanger = Boolean(icon) && variant === "destructive"
+  const buttonVariant = quietDanger
+    ? "ghost"
+    : icon
+      ? (variant ?? "ghost")
+      : variant
+  const buttonClass = quietDanger
+    ? "text-destructive hover:bg-transparent hover:text-destructive/70 dark:hover:bg-transparent"
+    : undefined
+  const buttonSize = icon ? (size ?? "icon-sm") : size
+  const control = hideSubmit ? null : confirm ? (
     <ConfirmSubmit
       confirm={confirm}
-      confirmLabel={confirmLabel}
+      confirmLabel={confirmLabel ?? (icon ? submit : undefined)}
       form={form}
-      variant={variant}
-      size={size}
+      variant={buttonVariant}
+      size={buttonSize}
+      className={buttonClass}
+      destructive={variant === "destructive"}
     >
-      {submit}
+      {label}
     </ConfirmSubmit>
   ) : (
-    <SubmitButton pendingLabel={pendingLabel} variant={variant} size={size}>
-      {submit}
+    <SubmitButton
+      pendingLabel={icon ? undefined : pendingLabel}
+      variant={buttonVariant}
+      size={buttonSize}
+      className={buttonClass}
+    >
+      {label}
     </SubmitButton>
   )
+  const button =
+    icon && control ? (
+      <Tooltip>
+        <TooltipTrigger render={<span className="inline-flex" />}>
+          {control}
+        </TooltipTrigger>
+        <TooltipContent>{submit}</TooltipContent>
+      </Tooltip>
+    ) : (
+      control
+    )
 
   if (title) {
     return (
