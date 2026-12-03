@@ -438,6 +438,16 @@ export const en = {
   "pager.range": "{from}–{to} of {total}",
   "pager.previous": "Previous page",
   "pager.next": "Next page",
+  "appAuth.title": "Connect the opngw app",
+  "appAuth.question":
+    "Allow the opngw app on {name} to manage this platform's updates as {email}?",
+  "appAuth.allow": "Allow",
+  "appAuth.deny": "Deny",
+  "appAuth.hint":
+    "The app can only see and install updates of the platform. You can disconnect it in the app.",
+  "appAuth.invalidTitle": "Invalid request",
+  "appAuth.invalid":
+    "This sign-in request did not come from the opngw app. Start the connection again in the app.",
 } as const
 
 export type MessageKey = keyof typeof en

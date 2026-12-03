@@ -35,7 +35,7 @@ export default async function PasskeyFallbackPage() {
         <PasskeyForm
           mode="get"
           start={loginStartFallback}
-          finish={loginFinish}
+          finish={loginFinish.bind(null, null)}
           submit={t("auth.continue")}
         >
           <TextField

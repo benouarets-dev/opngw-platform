@@ -448,4 +448,14 @@ export const de: Messages = {
   "pager.range": "{from}–{to} von {total}",
   "pager.previous": "Vorherige Seite",
   "pager.next": "Nächste Seite",
+  "appAuth.title": "opngw-App verbinden",
+  "appAuth.question":
+    "Der opngw-App auf {name} erlauben, als {email} die Updates dieser Plattform zu verwalten?",
+  "appAuth.allow": "Erlauben",
+  "appAuth.deny": "Ablehnen",
+  "appAuth.hint":
+    "Die App kann nur Updates der Plattform sehen und installieren. Du kannst sie in der App wieder trennen.",
+  "appAuth.invalidTitle": "Ungültige Anfrage",
+  "appAuth.invalid":
+    "Diese Anmeldeanfrage kam nicht aus der opngw-App. Starte die Verbindung in der App erneut.",
 }

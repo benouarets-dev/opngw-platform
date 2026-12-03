@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation"
 
 import { bindSso, control, controlSignIn, errorMessage } from "@/lib/control"
+import { rememberNext, safeNext } from "@/lib/next"
 import type { Ceremony, FormState } from "@/lib/types"
 
 // Passkey ceremonies: `…Start` returns the WebAuthn options for the browser, `…Finish` sends the
@@ -27,14 +28,15 @@ async function start(path: string, body: unknown): Promise<Started> {
 async function finish(
   path: string,
   ceremonyId: string,
-  credential: unknown
+  credential: unknown,
+  next: string | null = null
 ): Promise<FormState> {
   try {
     await controlSignIn(path, { ceremony_id: ceremonyId, credential })
   } catch (error) {
     return { error: errorMessage(error) }
   }
-  redirect("/")
+  redirect(next ?? "/")
 }
 
 const field = (formData: FormData, name: string) =>
@@ -57,6 +59,7 @@ async function login(formData: FormData, fallback: boolean): Promise<Started> {
     })
     if (started.method === "sso") {
       await bindSso(started.state)
+      await rememberNext(safeNext(formData.get("next")))
       return { ok: true, redirect: started.redirect }
     }
     return {
@@ -80,8 +83,13 @@ export async function loginStartFallback(formData: FormData) {
   return login(formData, true)
 }
 
-export async function loginFinish(ceremonyId: string, credential: unknown) {
-  return finish("/auth/login/finish", ceremonyId, credential)
+/** Finishes a passkey sign-in and continues at `next` (a path of this console) or the home page. */
+export async function loginFinish(
+  next: string | null,
+  ceremonyId: string,
+  credential: unknown
+) {
+  return finish("/auth/login/finish", ceremonyId, credential, safeNext(next))
 }
 
 export async function setupStart(formData: FormData) {

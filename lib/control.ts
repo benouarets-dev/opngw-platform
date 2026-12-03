@@ -157,3 +157,14 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   return "The request failed. Please try again."
 }
+
+/**
+ * Whether a request to a route handler comes from the console's own pages. Browsers send
+ * `Sec-Fetch-Site`; `Origin` is `null` on form posts under the console's `no-referrer` policy, so
+ * it only counts when present.
+ */
+export function fromConsole(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site")
+  if (site !== null) return site === "same-origin"
+  return request.headers.get("origin") === PUBLIC_ORIGIN
+}
