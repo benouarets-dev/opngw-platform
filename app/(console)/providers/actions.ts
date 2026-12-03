@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { control, errorMessage } from "@/lib/control"
 import { getT } from "@/lib/i18n/server"
 import type { FormState } from "@/lib/types"
-import type { ProviderCatalog, ProviderKind } from "./provider-fields"
+import type { ProviderCatalog, ProviderKind } from "./types"
 
 export async function loadProviderCatalog(
   kind: ProviderKind,
