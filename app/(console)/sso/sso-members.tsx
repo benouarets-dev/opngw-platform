@@ -1,8 +1,8 @@
-import { UsersIcon } from "lucide-react"
+import { LockIcon, LockOpenIcon, UserIcon } from "lucide-react"
 
 import { ActionForm } from "@/components/page/action-form"
 import { PagedTable } from "@/components/page/paged-table"
-import { RowActions } from "@/components/page/row-actions"
+import { NameCell } from "@/components/page/name-cell"
 import { StatusBadge } from "@/components/page/status-badge"
 import { getT } from "@/lib/i18n/server"
 import { bindAll, bindUser, unbindUser } from "@/lib/sso-actions"
@@ -53,19 +53,21 @@ export async function SsoMembers({
         sort={{ value: sort, name: "accountsSort" }}
         columns={[
           { id: "name", header: t("common.name"), sortable: true },
-          { id: "email", header: t("common.email"), sortable: true },
           { id: "signIn", header: t("sso.signIn") },
-          { id: "actions", header: "", align: "right", className: "w-12" },
+          { id: "actions", header: "", align: "right", className: "w-0" },
         ]}
         rows={users.map((user) => {
           const bound = user.sso_idp_id === idp.id
           const other = !!user.sso_idp_id && !bound
           return {
             id: user.id,
-            sortValues: { name: user.display_name, email: user.email },
+            sortValues: { name: user.display_name },
             cells: {
-              name: <span className="font-medium">{user.display_name}</span>,
-              email: user.email,
+              name: (
+                <NameCell icon={UserIcon} description={user.email}>
+                  {user.display_name}
+                </NameCell>
+              ),
               signIn: user.super_admin ? (
                 <StatusBadge tone="neutral">{t("sso.neverForced")}</StatusBadge>
               ) : bound ? (
@@ -76,27 +78,24 @@ export async function SsoMembers({
                 <StatusBadge tone="info">{t("sso.passkey")}</StatusBadge>
               ),
               actions:
-                user.super_admin || other ? null : (
-                  <RowActions
-                    label={user.display_name}
-                    actions={[
-                      bound
-                        ? {
-                            label: t("sso.release"),
-                            action: unbindUser.bind(null, base, user.id),
-                          }
-                        : {
-                            label: t("sso.enforce"),
-                            action: bindUser.bind(null, base, user.id),
-                          },
-                    ]}
+                user.super_admin || other ? null : bound ? (
+                  <ActionForm
+                    action={unbindUser.bind(null, base, user.id)}
+                    submit={t("sso.release")}
+                    icon={<LockOpenIcon />}
+                  />
+                ) : (
+                  <ActionForm
+                    action={bindUser.bind(null, base, user.id)}
+                    submit={t("sso.enforce")}
+                    icon={<LockIcon />}
                   />
                 ),
             },
           }
         })}
         empty={t("sso.noMembers")}
-        emptyIcon={UsersIcon}
+        emptyIcon={UserIcon}
       />
     </section>
   )

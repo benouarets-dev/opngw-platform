@@ -1,11 +1,16 @@
-import { KeyRoundIcon, MonitorSmartphoneIcon } from "lucide-react"
+import {
+  BanIcon,
+  KeyRoundIcon,
+  MonitorSmartphoneIcon,
+  Trash2Icon,
+} from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/page/action-form"
 import { DataTable } from "@/components/page/data-table"
+import { NameCell } from "@/components/page/name-cell"
 import { PageHeader } from "@/components/page/page-header"
 import { TocLayout } from "@/components/page/layouts"
-import { RowActions } from "@/components/page/row-actions"
 import { SectionCard } from "@/components/page/section-card"
 import { Badge } from "@/components/ui/badge"
 import { CardFooter } from "@/components/ui/card"
@@ -44,10 +49,6 @@ export default async function SettingsPage() {
     load<{ remaining: number }>("/me/recovery-codes"),
     load<SessionInfo[]>("/account/sessions"),
   ])
-  const dateTime = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const sections = [
     { id: "passkeys", label: t("settings.passkeys") },
@@ -80,34 +81,31 @@ export default async function SettingsPage() {
                 header: t("settings.lastUsed"),
                 sortable: true,
               },
-              { id: "actions", header: "", align: "right", className: "w-12" },
+              { id: "actions", header: "", align: "right", className: "w-0" },
             ]}
             rows={passkeys.map((p) => ({
               id: p.id,
               sortValues: {
+                name: p.name,
                 created: p.created_at,
                 lastUsed: p.last_used_at,
               },
               cells: {
-                name: <span className="font-medium">{p.name}</span>,
+                name: <NameCell icon={KeyRoundIcon}>{p.name}</NameCell>,
                 created: date.format(new Date(p.created_at)),
                 lastUsed: p.last_used_at
                   ? date.format(new Date(p.last_used_at))
                   : t("nodes.never"),
                 actions:
                   passkeys.length > 1 ? (
-                    <RowActions
-                      label={p.name}
-                      actions={[
-                        {
-                          label: t("common.delete"),
-                          action: removePasskey.bind(null, p.id),
-                          confirm: t("settings.removePasskeyConfirm", {
-                            name: p.name,
-                          }),
-                          destructive: true,
-                        },
-                      ]}
+                    <ActionForm
+                      action={removePasskey.bind(null, p.id)}
+                      submit={t("common.delete")}
+                      confirm={t("settings.removePasskeyConfirm", {
+                        name: p.name,
+                      })}
+                      icon={<Trash2Icon />}
+                      variant="destructive"
                     />
                   ) : null,
               },
@@ -129,6 +127,7 @@ export default async function SettingsPage() {
             id="sessions"
             bare
             columns={[
+              { id: "kind", header: t("sessions.kind") },
               { id: "started", header: t("sessions.started"), sortable: true },
               {
                 id: "lastSeen",
@@ -136,8 +135,7 @@ export default async function SettingsPage() {
                 sortable: true,
               },
               { id: "expires", header: t("sessions.expires"), sortable: true },
-              { id: "kind", header: t("sessions.kind") },
-              { id: "actions", header: "", align: "right", className: "w-12" },
+              { id: "actions", header: "", align: "right", className: "w-0" },
             ]}
             rows={sessions.map((s) => ({
               id: s.id,
@@ -147,29 +145,32 @@ export default async function SettingsPage() {
                 expires: s.expires_at,
               },
               cells: {
-                started: dateTime.format(new Date(s.created_at)),
-                lastSeen: dateTime.format(new Date(s.last_seen_at)),
-                expires: dateTime.format(new Date(s.expires_at)),
                 kind: (
-                  <span className="flex flex-wrap items-center gap-2">
+                  <NameCell
+                    icon={MonitorSmartphoneIcon}
+                    extra={
+                      s.current && (
+                        <Badge variant="secondary">
+                          {t("sessions.current")}
+                        </Badge>
+                      )
+                    }
+                  >
                     {s.persistent
                       ? t("sessions.persistent")
                       : t("sessions.temporary")}
-                    {s.current && (
-                      <Badge variant="secondary">{t("sessions.current")}</Badge>
-                    )}
-                  </span>
+                  </NameCell>
                 ),
+                started: date.format(new Date(s.created_at)),
+                lastSeen: date.format(new Date(s.last_seen_at)),
+                expires: date.format(new Date(s.expires_at)),
                 actions: s.current ? null : (
-                  <RowActions
-                    actions={[
-                      {
-                        label: t("sessions.revoke"),
-                        action: revokeSession.bind(null, s.id),
-                        confirm: t("sessions.revokeConfirm"),
-                        destructive: true,
-                      },
-                    ]}
+                  <ActionForm
+                    action={revokeSession.bind(null, s.id)}
+                    submit={t("sessions.revoke")}
+                    confirm={t("sessions.revokeConfirm")}
+                    icon={<BanIcon />}
+                    variant="destructive"
                   />
                 ),
               },

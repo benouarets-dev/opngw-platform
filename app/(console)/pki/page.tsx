@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/page/action-form"
 import { DataTable } from "@/components/page/data-table"
+import { NameCell } from "@/components/page/name-cell"
 import { EmptyState } from "@/components/page/empty-state"
 import { CheckboxField, TextField } from "@/components/page/fields"
 import { PageHeader } from "@/components/page/page-header"
@@ -26,10 +27,7 @@ export default async function PkiPage() {
     getLocale(),
     load<PkiInfo>("/pki"),
   ])
-  const dateTime = new Intl.DateTimeFormat(locale, {
-    dateStyle: "short",
-    timeStyle: "medium",
-  })
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const root = pki.authorities.find((a) => a.id === "root")
 
   return (
@@ -59,16 +57,20 @@ export default async function PkiPage() {
             id: ca.id,
             sortValues: { expires: ca.not_after },
             cells: {
-              ca: <code className="font-mono text-xs">{ca.id}</code>,
-              subject: <span className="text-xs">{ca.subject}</span>,
-              expires: dateTime.format(new Date(ca.not_after)),
+              ca: <NameCell icon={FileLockIcon}>{ca.id}</NameCell>,
+              subject: (
+                <code className="font-mono text-xs text-muted-foreground">
+                  {ca.subject}
+                </code>
+              ),
+              expires: date.format(new Date(ca.not_after)),
               key: ca.key_online ? (
                 <StatusBadge tone="success">{t("pki.keyOnline")}</StatusBadge>
               ) : (
                 <StatusBadge tone="neutral">{t("pki.keyOffline")}</StatusBadge>
               ),
               crl: ca.offline_crl_next_update
-                ? `${t("pki.crlUntil")} ${dateTime.format(new Date(ca.offline_crl_next_update))}`
+                ? `${t("pki.crlUntil")} ${date.format(new Date(ca.offline_crl_next_update))}`
                 : "–",
             },
           }))}
