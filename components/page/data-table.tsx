@@ -1,12 +1,5 @@
-import { SearchIcon } from "lucide-react"
-
 import { EmptyState } from "@/components/page/empty-state"
 import { Card } from "@/components/ui/card"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
 import {
   Table,
   TableBody,
@@ -102,9 +95,7 @@ export function DataTable({
   }
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {toolbar && (
-        <div className="flex flex-wrap items-center gap-2">{toolbar}</div>
-      )}
+      {toolbar && <div className="flex items-center gap-2">{toolbar}</div>}
       {rows.length === 0 ? (
         <EmptyState title={empty} icon={emptyIcon}>
           {emptyAction}
@@ -117,38 +108,4 @@ export function DataTable({
   )
 }
 
-/**
- * The search field of a list toolbar: a plain GET form, so the query lives in the URL (`?q=`);
- * hidden fields keep the other parameters (tab, filters).
- */
-export function SearchField({
-  placeholder,
-  value,
-  keep = {},
-  name = "q",
-}: {
-  placeholder: string
-  value?: string
-  keep?: Record<string, string | undefined>
-  name?: string
-}) {
-  return (
-    <form action="" className="w-full sm:w-72">
-      {Object.entries(keep).map(([k, v]) =>
-        v ? <input key={k} type="hidden" name={k} value={v} /> : null
-      )}
-      <InputGroup>
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          name={name}
-          defaultValue={value}
-          placeholder={placeholder}
-          aria-label={placeholder}
-        />
-      </InputGroup>
-    </form>
-  )
-}
+export { SearchField } from "@/components/page/search-field"
