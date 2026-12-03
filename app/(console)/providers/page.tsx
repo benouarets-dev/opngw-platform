@@ -28,10 +28,7 @@ export default async function ProvidersPage() {
     load<InfrastructureProvider[]>("/platform/infrastructure/providers"),
     load<PlatformSecret[]>("/platform/secrets"),
   ])
-  const dateTime = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const add = (
     <Button nativeButton={false} render={<Link href="/providers/new" />}>
       <PlusIcon data-icon="inline-start" />
@@ -105,7 +102,7 @@ export default async function ProvidersPage() {
                     </div>
                     <div className="mt-auto border-t pt-3 text-xs text-muted-foreground">
                       {t("providers.updated")}:{" "}
-                      {dateTime.format(new Date(provider.updated_at))}
+                      {date.format(new Date(provider.updated_at))}
                     </div>
                   </Card>
                 </Link>
