@@ -560,4 +560,5 @@ export const de: Messages = {
   "common.created": "Erstellt",
   "common.status": "Status",
   "orgs.tenants": "Tenants",
+  "nodes.filterApproved": "Freigegeben",
 }

@@ -549,6 +549,7 @@ export const en = {
   "common.created": "Created",
   "common.status": "Status",
   "orgs.tenants": "Tenants",
+  "nodes.filterApproved": "Approved",
 } as const
 
 export type MessageKey = keyof typeof en
