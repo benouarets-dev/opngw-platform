@@ -538,4 +538,6 @@ export const de: Messages = {
   "nav.security": "Sicherheit",
   "auth.backToSignIn": "Zurück zur Anmeldung",
   "appAuth.metaTitle": "In der App anmelden",
+  "search.find": "Suchen",
+  "nav.createNew": "Neu anlegen",
 }

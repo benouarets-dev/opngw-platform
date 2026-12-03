@@ -527,6 +527,8 @@ export const en = {
   "nav.security": "Security",
   "auth.backToSignIn": "Back to sign-in",
   "appAuth.metaTitle": "Sign in to the app",
+  "search.find": "Find",
+  "nav.createNew": "Create new",
 } as const
 
 export type MessageKey = keyof typeof en
