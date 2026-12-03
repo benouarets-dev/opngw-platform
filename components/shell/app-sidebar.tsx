@@ -61,6 +61,7 @@ export function AppSidebar({ me }: { me: Me }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
+              className="group-data-[collapsible=icon]:justify-center"
               tooltip={t("console.platform")}
               render={<Link href="/" />}
             >
@@ -75,7 +76,7 @@ export function AppSidebar({ me }: { me: Me }) {
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
+          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
             <SearchCommand items={search} />
           </SidebarMenuItem>
         </SidebarMenu>
