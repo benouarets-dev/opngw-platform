@@ -2,7 +2,7 @@ import { AlertCircleIcon, DownloadIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/page/action-form"
-import { CopyButton } from "@/components/page/copy-button"
+import { Code } from "@/components/page/code"
 import { PageHeader } from "@/components/page/page-header"
 import { StatCards } from "@/components/page/stat-cards"
 import { StatusBadge } from "@/components/page/status-badge"
@@ -89,12 +89,7 @@ export default async function AuditPage() {
           <CardDescription>{t("audit.verifyHint")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2">
-            <code className="flex-1 font-mono text-xs break-all select-all">
-              {audit.public_key}
-            </code>
-            <CopyButton value={audit.public_key} />
-          </div>
+          <Code value={audit.public_key} size="sm" wrap />
         </CardContent>
       </Card>
       <ActionForm

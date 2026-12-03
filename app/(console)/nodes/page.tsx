@@ -2,7 +2,7 @@ import { KeyRoundIcon, ServerIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
-import { CopyButton } from "@/components/page/copy-button"
+import { Code } from "@/components/page/code"
 import { DataTable, SearchField } from "@/components/page/data-table"
 import { LinkTabs } from "@/components/page/link-tabs"
 import { NewButton } from "@/components/page/new-button"
@@ -302,12 +302,7 @@ function NodesTab({
           <CardDescription>{t("nodes.signingKeyHint")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2">
-            <code className="flex-1 font-mono text-xs break-all">
-              {sync.signing_key}
-            </code>
-            <CopyButton value={sync.signing_key} />
-          </div>
+          <Code value={sync.signing_key} size="sm" wrap />
         </CardContent>
       </Card>
     </>

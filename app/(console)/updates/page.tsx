@@ -8,6 +8,7 @@ import {
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/page/action-form"
+import { Code } from "@/components/page/code"
 import { EmptyState } from "@/components/page/empty-state"
 import { PageHeader } from "@/components/page/page-header"
 import { StatusBadge, type Tone } from "@/components/page/status-badge"
@@ -147,12 +148,13 @@ export default async function UpdatesPage() {
                   </p>
                 )}
                 {job.log && (
-                  <pre
-                    aria-label={t("updates.log")}
-                    className="max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap"
-                  >
-                    {job.log}
-                  </pre>
+                  <Code
+                    value={job.log}
+                    title={t("updates.log")}
+                    size="sm"
+                    wrap
+                    contentClassName="max-h-96"
+                  />
                 )}
               </CardContent>
             </Card>
