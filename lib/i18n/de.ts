@@ -156,11 +156,14 @@ export const de: Messages = {
   "nav.github": "GitHub",
   "github.title": "GitHub",
   "github.hint":
-    "Eine GitHub-App für diese Installation: Mandanten verbinden ihre Konten, wählen Repositories und deployen bei Push. Ihre Zugangsdaten werden versiegelt; die App braucht nur Lesezugriff auf Inhalte.",
+    "Eine GitHub-App für diese Installation: Organisationen und Personen verbinden ihre Konten, wählen Repositories und deployen bei Push. Ihre Zugangsdaten werden versiegelt; die App braucht nur Lesezugriff auf Inhalte.",
   "github.create": "GitHub-App anlegen",
   "github.createHint":
-    "Öffnet GitHub mit dem App-Manifest von opngw (Webhook, Setup-Seite und Berechtigungen vorausgefüllt). Dort einen Namen wählen und bestätigen; GitHub schickt dich danach hierher zurück.",
+    "Öffnet die Seite für neue Apps deiner GitHub-Organisation mit dem App-Manifest von opngw (Webhook, Setup-Seite und Berechtigungen vorausgefüllt). Dort einen Namen wählen und bestätigen; GitHub schickt dich danach hierher zurück.",
   "github.createButton": "Auf GitHub anlegen",
+  "github.organization": "GitHub-Organisation",
+  "github.organizationHint":
+    "Login der GitHub-Organisation, der die App gehören soll, z. B. acme. Eine Organisation besitzt sie, keine Person, damit sie weiter funktioniert, wenn jemand geht; du musst Inhaber dieser Organisation sein.",
   "github.finish": "Einrichtung abschließen",
   "github.finishHint":
     "GitHub hat die App angelegt. opngw holt ihre Zugangsdaten und versiegelt sie.",
@@ -170,7 +173,7 @@ export const de: Messages = {
   "github.created": "Verbunden",
   "github.disconnect": "Trennen",
   "github.disconnectConfirm":
-    "Zugangsdaten der App und die Verbindungen aller Mandanten entfernen? Die App selbst bleibt auf GitHub, bis du sie dort löschst.",
+    "Zugangsdaten der App und die Verbindungen aller Organisationen und Personen entfernen? Anwendungen deployen dann nicht mehr bei Push. Die App selbst bleibt auf GitHub, bis du sie dort löschst.",
   "nodes.roleGateway": "Gateway",
   "nodes.roleEdge": "Edge",
   "nodes.roleRunner": "Runner",

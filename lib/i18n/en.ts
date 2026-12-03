@@ -152,11 +152,14 @@ export const en = {
   "nav.github": "GitHub",
   "github.title": "GitHub",
   "github.hint":
-    "One GitHub App for this installation: tenants connect their accounts, pick repositories and deploy on push. Its credentials are sealed; the app needs read access to contents only.",
+    "One GitHub App for this installation: organizations and people connect their accounts, pick repositories and deploy on push. Its credentials are sealed; the app needs read access to contents only.",
   "github.create": "Create the GitHub App",
   "github.createHint":
-    "Opens GitHub with opngw's app manifest (webhook, setup page and permissions filled in). Choose a name there and confirm; GitHub then sends you back here.",
+    "Opens the new-app page of your GitHub organization with opngw's app manifest (webhook, setup page and permissions filled in). Choose a name there and confirm; GitHub then sends you back here.",
   "github.createButton": "Create on GitHub",
+  "github.organization": "GitHub organization",
+  "github.organizationHint":
+    "Login of the GitHub organization that will own the app, e.g. acme. An organization owns it, not a person, so it keeps working when someone leaves; you need to be an owner of that organization.",
   "github.finish": "Finish the setup",
   "github.finishHint":
     "GitHub created the app. opngw fetches its credentials and seals them.",
@@ -166,7 +169,7 @@ export const en = {
   "github.created": "Connected",
   "github.disconnect": "Disconnect",
   "github.disconnectConfirm":
-    "Remove the app's credentials and every tenant's connection? The app itself stays on GitHub until you delete it there.",
+    "Remove the app's credentials and every organization's and person's connection? Applications stop deploying on push. The app itself stays on GitHub until you delete it there.",
   "nodes.roleGateway": "Gateway",
   "nodes.roleEdge": "Edge",
   "nodes.roleRunner": "Runner",

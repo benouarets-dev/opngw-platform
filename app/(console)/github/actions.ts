@@ -49,18 +49,18 @@ export async function deleteGitHubApp(_state: FormState): Promise<FormState> {
 }
 
 /**
- * The app manifest for "Create on GitHub", fetched when the button is pressed (not while the page
- * renders, since opngw-control signs a fresh state for every manifest).
+ * The app manifest for "Create on GitHub" and the "new app" page of the GitHub organization that
+ * will own the app (ADR-0084), fetched when the form is sent; opngw-control checks the login.
  */
-export async function githubManifest(): Promise<
-  { url: string; manifest: string } | { error: string }
-> {
+export async function githubManifest(
+  organization: string
+): Promise<{ url: string; manifest: string } | { error: string }> {
   const denied = await requirePlatformAdmin()
   if (denied) return { error: denied.error ?? "" }
   try {
     return await control<{ url: string; manifest: string }>(
       "/platform/github/manifest",
-      { method: "POST" }
+      { method: "POST", body: { organization } }
     )
   } catch (error) {
     return { error: errorMessage(error) }

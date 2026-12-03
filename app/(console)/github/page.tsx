@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/page/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
-  CardAction,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -33,8 +33,8 @@ interface GitHubApp {
 }
 
 /**
- * The installation's GitHub App (ADR-0059): created on GitHub from opngw's manifest, so tenants
- * connect their accounts and deploy on push. GitHub returns to /github/created, which forwards here
+ * The installation's GitHub App (ADR-0059, ADR-0084): created on GitHub from opngw's manifest under
+ * a GitHub organization, so organizations and people connect their accounts and deploy on push. GitHub returns to /github/created, which forwards here
  * with `?code`.
  */
 export default async function GitHubPage({
@@ -127,10 +127,10 @@ export default async function GitHubPage({
           <CardHeader>
             <CardTitle>{t("github.create")}</CardTitle>
             <CardDescription>{t("github.createHint")}</CardDescription>
-            <CardAction>
-              <CreateAppButton label={t("github.createButton")} />
-            </CardAction>
           </CardHeader>
+          <CardContent>
+            <CreateAppButton />
+          </CardContent>
         </Card>
       )}
     </>
