@@ -1,4 +1,8 @@
-import { ArrowUpCircleIcon, ExternalLinkIcon } from "lucide-react"
+import {
+  ArrowUpCircleIcon,
+  ExternalLinkIcon,
+  RefreshCwIcon,
+} from "lucide-react"
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/action-form"
@@ -12,7 +16,7 @@ import { getLocale, getT } from "@/lib/i18n/server"
 import type { UpdateChannel, UpdateJob, Updates } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-import { setChannel, startUpdate } from "./actions"
+import { checkNow, setChannel, startUpdate } from "./actions"
 
 export const metadata: Metadata = { title: "Updates" }
 
@@ -39,7 +43,22 @@ export default async function UpdatesPage() {
     timeStyle: "short",
   })
   const header = (
-    <PageHeader title={t("updates.title")} description={t("updates.hint")} />
+    <PageHeader title={t("updates.title")} description={t("updates.hint")}>
+      {updates.available && (
+        <ActionForm
+          action={checkNow}
+          submit={
+            <>
+              <RefreshCwIcon aria-hidden />
+              {t("updates.checkNow")}
+            </>
+          }
+          pendingLabel={t("updates.checking")}
+          success={t("updates.checkedNow")}
+          variant="outline"
+        />
+      )}
+    </PageHeader>
   )
   if (!updates.available) {
     return (

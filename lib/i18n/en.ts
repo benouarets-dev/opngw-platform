@@ -41,6 +41,9 @@ export const en = {
   "updates.channelHint":
     "Final offers only finished releases. Beta also offers test versions that come before them; they can contain errors.",
   "updates.checked": "Checked",
+  "updates.checkNow": "Check now",
+  "updates.checking": "Checking…",
+  "updates.checkedNow": "Releases checked",
   "updates.githubError": "The list of releases could not be loaded: {error}",
   "updates.available": "Update available",
   "updates.upToDate": "opngw is up to date",

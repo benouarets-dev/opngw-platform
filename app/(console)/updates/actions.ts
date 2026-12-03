@@ -24,6 +24,11 @@ export async function setChannel(channel: UpdateChannel, _state: FormState) {
   )
 }
 
+/** Asks GitHub for releases now instead of the list cached for ten minutes. */
+export async function checkNow(_state: FormState) {
+  return run(() => control("/platform/updates/check", { method: "POST" }))
+}
+
 /** Asks the updater container to install a release. */
 export async function startUpdate(version: string, _state: FormState) {
   return run(() =>

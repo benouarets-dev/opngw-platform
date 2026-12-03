@@ -42,6 +42,9 @@ export const de: Messages = {
   "updates.channel.beta": "Beta",
   "updates.channelHint":
     "Final bietet nur fertige Releases an. Beta bietet zusätzlich Testversionen vorab an; sie können Fehler enthalten.",
+  "updates.checkNow": "Jetzt prüfen",
+  "updates.checking": "Prüfe…",
+  "updates.checkedNow": "Releases geprüft",
   "updates.checked": "Geprüft",
   "updates.githubError":
     "Die Liste der Releases konnte nicht geladen werden: {error}",
