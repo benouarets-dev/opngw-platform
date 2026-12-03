@@ -47,3 +47,22 @@ export async function deleteGitHubApp(_state: FormState): Promise<FormState> {
   revalidatePath("/github")
   return { ok: true }
 }
+
+/**
+ * The app manifest for "Create on GitHub", fetched when the button is pressed (not while the page
+ * renders, since opngw-control signs a fresh state for every manifest).
+ */
+export async function githubManifest(): Promise<
+  { url: string; manifest: string } | { error: string }
+> {
+  const denied = await requirePlatformAdmin()
+  if (denied) return { error: denied.error ?? "" }
+  try {
+    return await control<{ url: string; manifest: string }>(
+      "/platform/github/manifest",
+      { method: "POST" }
+    )
+  } catch (error) {
+    return { error: errorMessage(error) }
+  }
+}
