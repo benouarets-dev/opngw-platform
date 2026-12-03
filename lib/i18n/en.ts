@@ -10,6 +10,8 @@ export const en = {
   "orgs.new": "New organization",
   "orgs.slugHint": "lower case letters, digits and -; part of URLs",
   "common.saved": "Saved",
+  "create.general": "General",
+  "common.close": "Close",
   "common.cancel": "Cancel",
   "common.confirmTitle": "Are you sure?",
   "common.copy": "Copy",

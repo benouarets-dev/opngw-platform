@@ -184,6 +184,7 @@ export function ActionForm({
   description,
   hint,
   danger,
+  footer,
 }: {
   action: Action
   children?: React.ReactNode
@@ -206,6 +207,8 @@ export function ActionForm({
   hint?: React.ReactNode
   /** A destructive card (danger zone). */
   danger?: boolean
+  /** Places the submit button yourself, e.g. in a sticky footer (receives the button). */
+  footer?: (button: React.ReactNode) => React.ReactNode
 }) {
   const { t } = useI18n()
   const form = React.useRef<HTMLFormElement>(null)
@@ -271,7 +274,7 @@ export function ActionForm({
     >
       {children}
       <Outcome state={state} />
-      {button}
+      {footer ? footer(button) : button}
     </form>
   )
 }

@@ -12,6 +12,8 @@ export const de: Messages = {
   "orgs.new": "Neue Organisation",
   "orgs.slugHint": "Kleinbuchstaben, Ziffern und -; Teil von URLs",
   "common.saved": "Gespeichert",
+  "create.general": "Allgemein",
+  "common.close": "Schließen",
   "common.cancel": "Abbrechen",
   "common.confirmTitle": "Wirklich fortfahren?",
   "common.copy": "Kopieren",
