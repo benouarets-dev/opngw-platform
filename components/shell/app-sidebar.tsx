@@ -68,7 +68,7 @@ export function AppSidebar({ me }: { me: Me }) {
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background">
                 <Mark />
               </span>
-              <span className="grid flex-1 text-left leading-tight">
+              <span className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate font-medium">opngw</span>
                 <span className="truncate text-xs text-muted-foreground">
                   {t("console.platformShort")}
