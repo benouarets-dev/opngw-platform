@@ -3,11 +3,9 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { CopyButton } from "@/components/page/copy-button"
-import { CreateDialog } from "@/components/page/create-dialog"
 import { DataTable, SearchField } from "@/components/page/data-table"
-import { CheckboxField, SelectField, TextField } from "@/components/page/fields"
-import { FormSlider } from "@/components/page/form-controls"
 import { LinkTabs } from "@/components/page/link-tabs"
+import { NewButton } from "@/components/page/new-button"
 import { PageHeader } from "@/components/page/page-header"
 import { Pager } from "@/components/page/pager"
 import { RowActions } from "@/components/page/row-actions"
@@ -22,41 +20,18 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { load } from "@/lib/control"
-import type { MessageKey, Translate } from "@/lib/i18n"
+import type { Translate } from "@/lib/i18n"
 import { getLocale, getT } from "@/lib/i18n/server"
 import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { Node, SetupKey } from "@/lib/types"
 
-import {
-  approveNode,
-  createSetupKey,
-  registerNode,
-  removeNode,
-  revokeSetupKey,
-  rotateNode,
-} from "./actions"
+import { approveNode, removeNode, revokeSetupKey, rotateNode } from "./actions"
+import { ROLES } from "./roles"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("nodes.title") }
-}
-
-const ROLES: Record<Node["role"], MessageKey> = {
-  gateway: "nodes.roleGateway",
-  edge: "nodes.roleEdge",
-  runner: "nodes.roleRunner",
-  storage: "nodes.roleStorage",
-  database: "nodes.roleDatabase",
-}
-
-const NAME = "[a-z0-9-]{1,63}"
-
-function roleOptions(t: Translate) {
-  return Object.entries(ROLES).map(([value, label]) => ({
-    value,
-    label: t(label),
-  }))
 }
 
 /** A node's state: approval, rotation, report and whether it runs the newest configuration. */
@@ -102,90 +77,16 @@ export default async function NodesPage({
     dateStyle: "short",
     timeStyle: "medium",
   })
-  const roles = roleOptions(t)
 
   return (
     <>
       <PageHeader title={t("nodes.title")} description={t("nodes.pageHint")}>
         {tab === "nodes" ? (
-          <CreateDialog
-            trigger={t("nodes.new")}
-            title={t("nodes.new")}
-            description={t("nodes.newHint")}
-            action={registerNode}
-            submit={t("nodes.register")}
-          >
-            <TextField
-              name="name"
-              label={t("common.name")}
-              required
-              pattern={NAME}
-              placeholder="gw-eu-1"
-            />
-            <SelectField
-              name="role"
-              label={t("common.role")}
-              defaultValue="gateway"
-              options={roles}
-            />
-            <TextField
-              name="region"
-              label={t("nodes.region")}
-              description={t("nodes.regionHint")}
-              pattern={NAME}
-              placeholder="eu-1"
-            />
-          </CreateDialog>
+          <NewButton href="/nodes/new">{t("nodes.new")}</NewButton>
         ) : (
-          <CreateDialog
-            trigger={t("setupKeys.new")}
-            title={t("setupKeys.new")}
-            description={t("setupKeys.newHint")}
-            action={createSetupKey}
-            submit={t("setupKeys.create")}
-          >
-            <TextField
-              name="name"
-              label={t("common.name")}
-              required
-              maxLength={100}
-              placeholder="eu-1 gateways"
-            />
-            <SelectField
-              name="role"
-              label={t("common.role")}
-              defaultValue="gateway"
-              options={roles}
-            />
-            <TextField
-              name="region"
-              label={t("nodes.region")}
-              description={t("nodes.regionHint")}
-              pattern={NAME}
-            />
-            <FormSlider
-              name="ttl_hours"
-              label={t("setupKeys.ttl")}
-              min={1}
-              max={720}
-              defaultValue={24}
-              visibleLabel
-            />
-            <TextField
-              name="max_uses"
-              type="number"
-              label={t("setupKeys.maxUses")}
-              description={t("setupKeys.maxUsesHint")}
-              required
-              min={1}
-              max={1000}
-              defaultValue={1}
-            />
-            <CheckboxField
-              name="requires_approval"
-              label={t("setupKeys.approval")}
-            />
-          </CreateDialog>
+          <NewButton href="/nodes/setup-keys/new">
+            {t("setupKeys.new")}
+          </NewButton>
         )}
       </PageHeader>
       <LinkTabs

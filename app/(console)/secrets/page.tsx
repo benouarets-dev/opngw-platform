@@ -1,9 +1,9 @@
 import { KeyRoundIcon, LockKeyholeIcon } from "lucide-react"
 import type { Metadata } from "next"
 
-import { CreateDialog } from "@/components/page/create-dialog"
+import { NewButton } from "@/components/page/new-button"
 import { DataTable, SearchField } from "@/components/page/data-table"
-import { TextAreaField, TextField } from "@/components/page/fields"
+import { TextAreaField } from "@/components/page/fields"
 import { PageHeader } from "@/components/page/page-header"
 import { Pager } from "@/components/page/pager"
 import { RowActions } from "@/components/page/row-actions"
@@ -16,7 +16,7 @@ import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 
-import { createSecret, deleteSecret, replaceSecret } from "./actions"
+import { deleteSecret, replaceSecret } from "./actions"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("secrets.title") }
@@ -72,29 +72,7 @@ export default async function SecretsPage({
   return (
     <>
       <PageHeader title={t("secrets.title")} description={t("secrets.hint")}>
-        <CreateDialog
-          trigger={t("secrets.create")}
-          title={t("secrets.create")}
-          description={t("secrets.createHint")}
-          action={createSecret}
-          submit={t("common.save")}
-        >
-          <TextField
-            name="name"
-            label={t("secrets.name")}
-            required
-            maxLength={100}
-            autoComplete="off"
-            placeholder="hetzner-cloud-api"
-          />
-          <TextAreaField
-            name="description"
-            label={t("secrets.description")}
-            maxLength={500}
-            rows={2}
-          />
-          <ValueField t={t} />
-        </CreateDialog>
+        <NewButton href="/secrets/new">{t("secrets.create")}</NewButton>
       </PageHeader>
       <Alert>
         <LockKeyholeIcon />

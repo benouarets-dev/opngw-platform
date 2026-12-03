@@ -1,10 +1,9 @@
 import { Building2Icon } from "lucide-react"
 import type { Metadata } from "next"
 
-import { CreateDialog } from "@/components/page/create-dialog"
+import { NewButton } from "@/components/page/new-button"
 import { DataTable, SearchField } from "@/components/page/data-table"
 import { EmptyState } from "@/components/page/empty-state"
-import { TextField } from "@/components/page/fields"
 import { PageHeader } from "@/components/page/page-header"
 import { Pager } from "@/components/page/pager"
 import { SectionCard } from "@/components/page/section-card"
@@ -16,13 +15,9 @@ import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { Organization, Tenant } from "@/lib/types"
 
-import { createOrganization, createTenant } from "./actions"
-
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("orgs.title") }
 }
-
-const SLUG = "[a-z0-9-]+"
 
 /** Organizations of the installation and their tenants; new ones are created here. */
 export default async function OrganizationsPage({
@@ -55,29 +50,7 @@ export default async function OrganizationsPage({
   return (
     <>
       <PageHeader title={t("orgs.title")} description={t("orgs.hint")}>
-        <CreateDialog
-          trigger={t("orgs.new")}
-          title={t("orgs.new")}
-          action={createOrganization}
-          submit={t("orgs.create")}
-        >
-          <TextField
-            name="name"
-            label={t("common.name")}
-            required
-            maxLength={100}
-            placeholder="Acme"
-          />
-          <TextField
-            name="slug"
-            label={t("orgs.slug")}
-            description={t("orgs.slugHint")}
-            required
-            pattern={SLUG}
-            maxLength={63}
-            placeholder="acme"
-          />
-        </CreateDialog>
+        <NewButton href="/organizations/new">{t("orgs.new")}</NewButton>
       </PageHeader>
       {organizations.length === 0 ? (
         <EmptyState
@@ -106,33 +79,13 @@ export default async function OrganizationsPage({
                 date: date.format(new Date(org.created_at)),
               })}
               action={
-                <CreateDialog
-                  trigger={t("orgs.createTenant")}
-                  title={t("orgs.createTenantIn", { name: org.name })}
-                  action={createTenant.bind(null, org.id)}
-                  submit={t("orgs.createTenant")}
+                <NewButton
+                  href={`/organizations/${org.id}/tenants/new`}
                   variant="outline"
                   size="sm"
                 >
-                  <TextField
-                    id={`tenant-name-${org.id}`}
-                    name="name"
-                    label={t("orgs.tenantName")}
-                    required
-                    maxLength={100}
-                    placeholder="Production"
-                  />
-                  <TextField
-                    id={`tenant-slug-${org.id}`}
-                    name="slug"
-                    label={t("orgs.slug")}
-                    description={t("orgs.slugHint")}
-                    required
-                    pattern={SLUG}
-                    maxLength={63}
-                    placeholder="prod"
-                  />
-                </CreateDialog>
+                  {t("orgs.createTenant")}
+                </NewButton>
               }
             >
               <DataTable

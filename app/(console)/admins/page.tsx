@@ -2,9 +2,8 @@ import { UserCogIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
-import { CreateDialog } from "@/components/page/create-dialog"
+import { NewButton } from "@/components/page/new-button"
 import { DataTable, SearchField } from "@/components/page/data-table"
-import { TextField } from "@/components/page/fields"
 import { PageHeader } from "@/components/page/page-header"
 import { Pager } from "@/components/page/pager"
 import { RowActions } from "@/components/page/row-actions"
@@ -17,11 +16,7 @@ import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { User } from "@/lib/types"
 
-import {
-  grantPlatformAdmin,
-  revokePlatformAdmin,
-  transferSuperAdmin,
-} from "./actions"
+import { revokePlatformAdmin, transferSuperAdmin } from "./actions"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("admins.title") }
@@ -56,20 +51,7 @@ export default async function AdminsPage({
     <>
       <PageHeader title={t("admins.title")} description={t("admins.hint")}>
         {isSuper && (
-          <CreateDialog
-            trigger={t("admins.grant")}
-            title={t("admins.grant")}
-            action={grantPlatformAdmin}
-            submit={t("admins.grant")}
-          >
-            <TextField
-              name="email"
-              type="email"
-              label={t("common.email")}
-              description={t("admins.grantHint")}
-              required
-            />
-          </CreateDialog>
+          <NewButton href="/admins/new">{t("admins.grant")}</NewButton>
         )}
       </PageHeader>
       <DataTable
