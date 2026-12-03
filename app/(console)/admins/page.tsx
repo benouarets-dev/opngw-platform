@@ -3,15 +3,14 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { NewButton } from "@/components/page/new-button"
-import { DataTable, SearchField } from "@/components/page/data-table"
+import { SearchField } from "@/components/page/data-table"
 import { PageHeader } from "@/components/page/page-header"
-import { Pager } from "@/components/page/pager"
+import { PagedTable } from "@/components/page/paged-table"
 import { RowActions } from "@/components/page/row-actions"
 import { UserAvatar } from "@/components/shell/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { load } from "@/lib/control"
 import { getT } from "@/lib/i18n/server"
-import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { User } from "@/lib/types"
@@ -42,9 +41,8 @@ export default async function AdminsPage({
     getT(),
     load<{ user: User }[]>("/platform/admins"),
   ])
-  const paged = paginate(
-    admins.filter((a) => matches(query.q, a.user.email, a.user.display_name)),
-    query.page
+  const rows = admins.filter((a) =>
+    matches(query.q, a.user.email, a.user.display_name)
   )
 
   return (
@@ -54,72 +52,78 @@ export default async function AdminsPage({
           <NewButton href="/admins/new">{t("admins.grant")}</NewButton>
         )}
       </PageHeader>
-      <DataTable
+      <PagedTable
+        id="admins"
+        page={query.page}
+        params={{ q: query.q }}
+        sort={{ value: query.sort }}
         toolbar={
-          <SearchField placeholder={t("search.table")} value={query.q} />
+          <SearchField
+            placeholder={t("search.table")}
+            value={query.q}
+            keep={{ sort: query.sort }}
+          />
         }
         columns={[
-          t("common.name"),
-          t("common.email"),
-          t("common.role"),
-          { label: "", align: "right", className: "w-12" },
+          { id: "name", header: t("common.name"), sortable: true },
+          { id: "email", header: t("common.email"), sortable: true },
+          { id: "role", header: t("common.role"), sortable: true },
+          { id: "actions", header: "", align: "right", className: "w-12" },
         ]}
-        rows={paged.rows.map(({ user }) => ({
-          key: user.id,
-          cells: [
-            <span key="n" className="flex items-center gap-2 font-medium">
-              <UserAvatar
-                name={user.display_name}
-                email={user.email}
-                className="size-6"
-              />
-              {user.display_name}
-              {user.id === me.user.id && (
-                <Badge variant="secondary">{t("admins.you")}</Badge>
-              )}
-            </span>,
-            user.email,
-            user.super_admin ? (
-              <Badge key="r">{t("admins.super")}</Badge>
-            ) : (
-              <Badge key="r" variant="secondary">
-                {t("admins.platform")}
-              </Badge>
+        rows={rows.map(({ user }) => ({
+          id: user.id,
+          sortValues: {
+            name: user.display_name,
+            email: user.email,
+            role: user.super_admin ? 0 : 1,
+          },
+          cells: {
+            name: (
+              <span className="flex items-center gap-2 font-medium">
+                <UserAvatar
+                  name={user.display_name}
+                  email={user.email}
+                  className="size-6"
+                />
+                {user.display_name}
+                {user.id === me.user.id && (
+                  <Badge variant="secondary">{t("admins.you")}</Badge>
+                )}
+              </span>
             ),
-            isSuper && !user.super_admin ? (
-              <RowActions
-                key="a"
-                label={user.display_name}
-                actions={[
-                  {
-                    label: t("admins.transfer"),
-                    action: transferSuperAdmin.bind(null, user.id),
-                    confirm: t("admins.transferConfirm", {
-                      name: user.display_name,
-                    }),
-                  },
-                  {
-                    label: t("admins.revoke"),
-                    action: revokePlatformAdmin.bind(null, user.id),
-                    confirm: t("admins.revokeConfirm", {
-                      name: user.display_name,
-                    }),
-                    destructive: true,
-                  },
-                ]}
-              />
-            ) : null,
-          ],
+            email: user.email,
+            role: user.super_admin ? (
+              <Badge>{t("admins.super")}</Badge>
+            ) : (
+              <Badge variant="secondary">{t("admins.platform")}</Badge>
+            ),
+            actions:
+              isSuper && !user.super_admin ? (
+                <RowActions
+                  label={user.display_name}
+                  actions={[
+                    {
+                      label: t("admins.transfer"),
+                      action: transferSuperAdmin.bind(null, user.id),
+                      confirm: t("admins.transferConfirm", {
+                        name: user.display_name,
+                      }),
+                    },
+                    {
+                      label: t("admins.revoke"),
+                      action: revokePlatformAdmin.bind(null, user.id),
+                      confirm: t("admins.revokeConfirm", {
+                        name: user.display_name,
+                      }),
+                      destructive: true,
+                    },
+                  ]}
+                />
+              ) : null,
+          },
         }))}
         empty={t("search.noResults")}
         emptyIcon={UserCogIcon}
-        footer={
-          <Pager
-            page={paged.page}
-            total={paged.total}
-            params={{ q: query.q }}
-          />
-        }
       />
     </>
   )

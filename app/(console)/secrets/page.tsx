@@ -2,17 +2,16 @@ import { KeyRoundIcon, LockKeyholeIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { NewButton } from "@/components/page/new-button"
-import { DataTable, SearchField } from "@/components/page/data-table"
+import { SearchField } from "@/components/page/data-table"
 import { TextAreaField } from "@/components/page/fields"
 import { PageHeader } from "@/components/page/page-header"
-import { Pager } from "@/components/page/pager"
+import { PagedTable } from "@/components/page/paged-table"
 import { RowActions } from "@/components/page/row-actions"
 import { StatusBadge } from "@/components/page/status-badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { load } from "@/lib/control"
 import type { Translate } from "@/lib/i18n"
 import { getLocale, getT } from "@/lib/i18n/server"
-import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 
@@ -51,10 +50,10 @@ function ValueField({ t }: { t: Translate }) {
 export default async function SecretsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>
+  searchParams: Promise<{ q?: string; page?: string; sort?: string }>
 }) {
   await requirePlatformAdmin()
-  const [t, locale, { q, page }, secrets] = await Promise.all([
+  const [t, locale, { q, page, sort }, secrets] = await Promise.all([
     getT(),
     getLocale(),
     searchParams,
@@ -64,10 +63,7 @@ export default async function SecretsPage({
     dateStyle: "medium",
     timeStyle: "short",
   })
-  const paged = paginate(
-    secrets.filter((s) => matches(q, s.name, s.description)),
-    page
-  )
+  const shown = secrets.filter((s) => matches(q, s.name, s.description))
 
   return (
     <>
@@ -78,64 +74,73 @@ export default async function SecretsPage({
         <LockKeyholeIcon />
         <AlertDescription>{t("secrets.valueHint")}</AlertDescription>
       </Alert>
-      <DataTable
+      <PagedTable
+        id="platform-secrets"
+        page={page}
+        params={{ q }}
+        sort={{ value: sort }}
         toolbar={
           secrets.length > 0 && (
-            <SearchField placeholder={t("search.table")} value={q} />
+            <SearchField
+              placeholder={t("search.table")}
+              value={q}
+              keep={{ sort }}
+            />
           )
         }
         columns={[
-          t("secrets.name"),
-          t("secrets.description"),
-          t("secrets.updated"),
-          t("nodes.status"),
-          { label: "", align: "right", className: "w-12" },
+          { id: "name", header: t("secrets.name"), sortable: true },
+          { id: "description", header: t("secrets.description") },
+          { id: "updated", header: t("secrets.updated"), sortable: true },
+          { id: "status", header: t("nodes.status") },
+          { id: "actions", header: "", align: "right", className: "w-12" },
         ]}
-        rows={paged.rows.map((secret) => ({
-          key: secret.id,
-          cells: [
-            <span key="n" className="font-mono text-xs font-medium">
-              {secret.name}
-            </span>,
-            <span key="d" className="text-muted-foreground">
-              {secret.description || "–"}
-            </span>,
-            dateTime.format(new Date(secret.updated_at)),
-            secret.has_value ? (
-              <StatusBadge key="s" tone="success">
-                {t("secrets.stored")}
-              </StatusBadge>
-            ) : (
-              <StatusBadge key="s" tone="neutral">
-                {t("secrets.noValue")}
-              </StatusBadge>
+        rows={shown.map((secret) => ({
+          id: secret.id,
+          sortValues: { name: secret.name, updated: secret.updated_at },
+          cells: {
+            name: (
+              <span className="font-mono text-xs font-medium">
+                {secret.name}
+              </span>
             ),
-            <RowActions
-              key="a"
-              label={secret.name}
-              actions={[
-                {
-                  kind: "form",
-                  label: t("secrets.replace"),
-                  title: t("secrets.replaceTitle", { name: secret.name }),
-                  description: t("secrets.replaceHint"),
-                  action: replaceSecret.bind(null, secret.id),
-                  submit: t("common.save"),
-                  fields: <ValueField t={t} />,
-                },
-                {
-                  label: t("common.delete"),
-                  action: deleteSecret.bind(null, secret.id),
-                  confirm: t("secrets.deleteConfirm"),
-                  destructive: true,
-                },
-              ]}
-            />,
-          ],
+            description: (
+              <span className="text-muted-foreground">
+                {secret.description || "–"}
+              </span>
+            ),
+            updated: dateTime.format(new Date(secret.updated_at)),
+            status: secret.has_value ? (
+              <StatusBadge tone="success">{t("secrets.stored")}</StatusBadge>
+            ) : (
+              <StatusBadge tone="neutral">{t("secrets.noValue")}</StatusBadge>
+            ),
+            actions: (
+              <RowActions
+                label={secret.name}
+                actions={[
+                  {
+                    kind: "form",
+                    label: t("secrets.replace"),
+                    title: t("secrets.replaceTitle", { name: secret.name }),
+                    description: t("secrets.replaceHint"),
+                    action: replaceSecret.bind(null, secret.id),
+                    submit: t("common.save"),
+                    fields: <ValueField t={t} />,
+                  },
+                  {
+                    label: t("common.delete"),
+                    action: deleteSecret.bind(null, secret.id),
+                    confirm: t("secrets.deleteConfirm"),
+                    destructive: true,
+                  },
+                ]}
+              />
+            ),
+          },
         }))}
         empty={q ? t("search.noResults") : t("secrets.empty")}
         emptyIcon={KeyRoundIcon}
-        footer={<Pager page={paged.page} total={paged.total} params={{ q }} />}
       />
     </>
   )

@@ -20,15 +20,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PlatformSsoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ protocol?: string; accounts?: string }>
+  searchParams: Promise<{
+    protocol?: string
+    accounts?: string
+    accountsSort?: string
+  }>
 }) {
   await requirePlatformAdmin()
-  const [t, { protocol, accounts }, view, admins] = await Promise.all([
-    getT(),
-    searchParams,
-    load<IdpView>("/platform/idp"),
-    load<{ user: User }[]>("/platform/admins"),
-  ])
+  const [t, { protocol, accounts, accountsSort }, view, admins] =
+    await Promise.all([
+      getT(),
+      searchParams,
+      load<IdpView>("/platform/idp"),
+      load<{ user: User }[]>("/platform/admins"),
+    ])
   return (
     <>
       <PageHeader
@@ -46,7 +51,7 @@ export default async function PlatformSsoPage({
         view={view}
         save={saveIdp.bind(null, "/platform")}
         protocol={protocol}
-        keep={{ accounts }}
+        keep={{ accounts, accountsSort }}
       />
       {view.idp && (
         <SsoMembers
@@ -54,6 +59,7 @@ export default async function PlatformSsoPage({
           idp={view.idp}
           users={admins.map((a) => a.user)}
           page={accounts}
+          sort={accountsSort}
           keep={{ protocol }}
         />
       )}

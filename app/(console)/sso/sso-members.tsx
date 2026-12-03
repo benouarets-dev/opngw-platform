@@ -1,12 +1,10 @@
 import { UsersIcon } from "lucide-react"
 
 import { ActionForm } from "@/components/page/action-form"
-import { DataTable } from "@/components/page/data-table"
-import { Pager } from "@/components/page/pager"
+import { PagedTable } from "@/components/page/paged-table"
 import { RowActions } from "@/components/page/row-actions"
 import { StatusBadge } from "@/components/page/status-badge"
 import { getT } from "@/lib/i18n/server"
-import { paginate } from "@/lib/paging"
 import { bindAll, bindUser, unbindUser } from "@/lib/sso-actions"
 import type { IdentityProvider, User } from "@/lib/types"
 
@@ -16,16 +14,18 @@ export async function SsoMembers({
   idp,
   users,
   page,
+  sort,
   keep,
 }: {
   base: string
   idp: IdentityProvider
   users: User[]
   page?: string
+  /** `?accountsSort=` of the address. */
+  sort?: string
   keep: Record<string, string | undefined>
 }) {
   const t = await getT()
-  const paged = paginate(users, page)
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -45,70 +45,58 @@ export async function SsoMembers({
           className="items-end"
         />
       </div>
-      <DataTable
+      <PagedTable
+        id="sso-members"
+        page={page}
+        name="accounts"
+        params={keep}
+        sort={{ value: sort, name: "accountsSort" }}
         columns={[
-          t("common.name"),
-          t("common.email"),
-          t("sso.signIn"),
-          { label: "", align: "right", className: "w-12" },
+          { id: "name", header: t("common.name"), sortable: true },
+          { id: "email", header: t("common.email"), sortable: true },
+          { id: "signIn", header: t("sso.signIn") },
+          { id: "actions", header: "", align: "right", className: "w-12" },
         ]}
-        rows={paged.rows.map((user) => {
+        rows={users.map((user) => {
           const bound = user.sso_idp_id === idp.id
           const other = !!user.sso_idp_id && !bound
           return {
-            key: user.id,
-            cells: [
-              <span key="n" className="font-medium">
-                {user.display_name}
-              </span>,
-              user.email,
-              user.super_admin ? (
-                <StatusBadge key="s" tone="neutral">
-                  {t("sso.neverForced")}
-                </StatusBadge>
+            id: user.id,
+            sortValues: { name: user.display_name, email: user.email },
+            cells: {
+              name: <span className="font-medium">{user.display_name}</span>,
+              email: user.email,
+              signIn: user.super_admin ? (
+                <StatusBadge tone="neutral">{t("sso.neverForced")}</StatusBadge>
               ) : bound ? (
-                <StatusBadge key="s" tone="success">
-                  {t("sso.forced")}
-                </StatusBadge>
+                <StatusBadge tone="success">{t("sso.forced")}</StatusBadge>
               ) : other ? (
-                <StatusBadge key="s" tone="danger">
-                  {t("sso.otherIdp")}
-                </StatusBadge>
+                <StatusBadge tone="danger">{t("sso.otherIdp")}</StatusBadge>
               ) : (
-                <StatusBadge key="s" tone="info">
-                  {t("sso.passkey")}
-                </StatusBadge>
+                <StatusBadge tone="info">{t("sso.passkey")}</StatusBadge>
               ),
-              user.super_admin || other ? null : (
-                <RowActions
-                  key="a"
-                  label={user.display_name}
-                  actions={[
-                    bound
-                      ? {
-                          label: t("sso.release"),
-                          action: unbindUser.bind(null, base, user.id),
-                        }
-                      : {
-                          label: t("sso.enforce"),
-                          action: bindUser.bind(null, base, user.id),
-                        },
-                  ]}
-                />
-              ),
-            ],
+              actions:
+                user.super_admin || other ? null : (
+                  <RowActions
+                    label={user.display_name}
+                    actions={[
+                      bound
+                        ? {
+                            label: t("sso.release"),
+                            action: unbindUser.bind(null, base, user.id),
+                          }
+                        : {
+                            label: t("sso.enforce"),
+                            action: bindUser.bind(null, base, user.id),
+                          },
+                    ]}
+                  />
+                ),
+            },
           }
         })}
         empty={t("sso.noMembers")}
         emptyIcon={UsersIcon}
-        footer={
-          <Pager
-            page={paged.page}
-            total={paged.total}
-            name="accounts"
-            params={keep}
-          />
-        }
       />
     </section>
   )

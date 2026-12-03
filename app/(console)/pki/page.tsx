@@ -47,36 +47,30 @@ export default async function PkiPage() {
         />
       ) : (
         <DataTable
+          id="pki"
           columns={[
-            t("pki.ca"),
-            t("pki.subject"),
-            t("certs.expires"),
-            t("pki.key"),
-            t("pki.crl"),
+            { id: "ca", header: t("pki.ca") },
+            { id: "subject", header: t("pki.subject") },
+            { id: "expires", header: t("certs.expires"), sortable: true },
+            { id: "key", header: t("pki.key") },
+            { id: "crl", header: t("pki.crl") },
           ]}
           rows={pki.authorities.map((ca) => ({
-            key: ca.id,
-            cells: [
-              <code key="id" className="font-mono text-xs">
-                {ca.id}
-              </code>,
-              <span key="s" className="text-xs">
-                {ca.subject}
-              </span>,
-              dateTime.format(new Date(ca.not_after)),
-              ca.key_online ? (
-                <StatusBadge key="k" tone="success">
-                  {t("pki.keyOnline")}
-                </StatusBadge>
+            id: ca.id,
+            sortValues: { expires: ca.not_after },
+            cells: {
+              ca: <code className="font-mono text-xs">{ca.id}</code>,
+              subject: <span className="text-xs">{ca.subject}</span>,
+              expires: dateTime.format(new Date(ca.not_after)),
+              key: ca.key_online ? (
+                <StatusBadge tone="success">{t("pki.keyOnline")}</StatusBadge>
               ) : (
-                <StatusBadge key="k" tone="neutral">
-                  {t("pki.keyOffline")}
-                </StatusBadge>
+                <StatusBadge tone="neutral">{t("pki.keyOffline")}</StatusBadge>
               ),
-              ca.offline_crl_next_update
+              crl: ca.offline_crl_next_update
                 ? `${t("pki.crlUntil")} ${dateTime.format(new Date(ca.offline_crl_next_update))}`
                 : "–",
-            ],
+            },
           }))}
           empty={t("pki.empty")}
           emptyIcon={FileLockIcon}

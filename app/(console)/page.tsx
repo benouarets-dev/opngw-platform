@@ -89,18 +89,26 @@ export default async function OrganizationsPage({
               }
             >
               <DataTable
-                columns={[t("common.name"), t("orgs.slug"), t("orgs.created")]}
+                id="org-tenants"
+                columns={[
+                  { id: "name", header: t("common.name"), sortable: true },
+                  { id: "slug", header: t("orgs.slug"), sortable: true },
+                  { id: "created", header: t("orgs.created"), sortable: true },
+                ]}
                 rows={tenants.map((tenant) => ({
-                  key: tenant.id,
-                  cells: [
-                    <span key="n" className="font-medium">
-                      {tenant.name}
-                    </span>,
-                    <code key="s" className="font-mono text-xs">
-                      {tenant.slug}
-                    </code>,
-                    date.format(new Date(tenant.created_at)),
-                  ],
+                  id: tenant.id,
+                  sortValues: {
+                    name: tenant.name,
+                    slug: tenant.slug,
+                    created: tenant.created_at,
+                  },
+                  cells: {
+                    name: <span className="font-medium">{tenant.name}</span>,
+                    slug: (
+                      <code className="font-mono text-xs">{tenant.slug}</code>
+                    ),
+                    created: date.format(new Date(tenant.created_at)),
+                  },
                 }))}
                 empty={t("orgs.noTenants")}
                 bare

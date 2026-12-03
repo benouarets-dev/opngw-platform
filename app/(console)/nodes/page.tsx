@@ -7,7 +7,7 @@ import { DataTable, SearchField } from "@/components/page/data-table"
 import { LinkTabs } from "@/components/page/link-tabs"
 import { NewButton } from "@/components/page/new-button"
 import { PageHeader } from "@/components/page/page-header"
-import { Pager } from "@/components/page/pager"
+import { PagedTable } from "@/components/page/paged-table"
 import { RowActions } from "@/components/page/row-actions"
 import { StatCards } from "@/components/page/stat-cards"
 import { StatusBadge } from "@/components/page/status-badge"
@@ -22,7 +22,6 @@ import {
 import { load } from "@/lib/control"
 import type { Translate } from "@/lib/i18n"
 import { getLocale, getT } from "@/lib/i18n/server"
-import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import type { Node, SetupKey } from "@/lib/types"
@@ -59,7 +58,12 @@ function nodeStatus(node: Node, version: number, t: Translate) {
 export default async function NodesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; tab?: string; page?: string }>
+  searchParams: Promise<{
+    q?: string
+    tab?: string
+    page?: string
+    sort?: string
+  }>
 }) {
   const query = await searchParams
   // The PKI was a tab of this page.
@@ -111,66 +115,78 @@ export default async function NodesPage({
           sync={sync}
           q={query.q}
           page={query.page}
+          sort={query.sort}
           format={(d) => dateTime.format(new Date(d))}
         />
       ) : (
         <DataTable
+          id="setup-keys"
           columns={[
-            t("common.name"),
-            t("common.role"),
-            t("nodes.region"),
-            t("setupKeys.used"),
-            t("setupKeys.expires"),
-            t("setupKeys.state"),
-            { label: "", align: "right", className: "w-12" },
+            { id: "name", header: t("common.name"), sortable: true },
+            { id: "role", header: t("common.role"), sortable: true },
+            { id: "region", header: t("nodes.region"), sortable: true },
+            { id: "used", header: t("setupKeys.used"), sortable: true },
+            { id: "expires", header: t("setupKeys.expires"), sortable: true },
+            { id: "state", header: t("setupKeys.state") },
+            { id: "actions", header: "", align: "right", className: "w-12" },
           ]}
           rows={keys.map((key) => ({
-            key: key.id,
-            cells: [
-              <span key="n" className="font-medium">
-                {key.name}
-              </span>,
-              t(ROLES[key.role]),
-              key.region ?? "–",
-              <span key="u" className="tabular-nums">
-                {key.uses} / {key.max_uses}
-              </span>,
-              dateTime.format(new Date(key.expires_at)),
-              <span key="s" className="flex flex-wrap gap-1">
-                <StatusBadge
-                  tone={
-                    key.state === "active"
-                      ? "success"
-                      : key.state === "revoked"
-                        ? "danger"
-                        : "neutral"
-                  }
-                >
-                  {t(
-                    key.state === "used_up"
-                      ? "setupKeys.usedUp"
-                      : `setupKeys.${key.state}`
+            id: key.id,
+            sortValues: {
+              name: key.name,
+              used: key.uses,
+              expires: key.expires_at,
+              region: key.region,
+            },
+            cells: {
+              name: <span className="font-medium">{key.name}</span>,
+              role: t(ROLES[key.role]),
+              region: key.region ?? "–",
+              used: (
+                <span className="tabular-nums">
+                  {key.uses} / {key.max_uses}
+                </span>
+              ),
+              expires: dateTime.format(new Date(key.expires_at)),
+              state: (
+                <span className="flex flex-wrap gap-1">
+                  <StatusBadge
+                    tone={
+                      key.state === "active"
+                        ? "success"
+                        : key.state === "revoked"
+                          ? "danger"
+                          : "neutral"
+                    }
+                  >
+                    {t(
+                      key.state === "used_up"
+                        ? "setupKeys.usedUp"
+                        : `setupKeys.${key.state}`
+                    )}
+                  </StatusBadge>
+                  {key.requires_approval && (
+                    <Badge variant="outline">
+                      {t("setupKeys.withApproval")}
+                    </Badge>
                   )}
-                </StatusBadge>
-                {key.requires_approval && (
-                  <Badge variant="outline">{t("setupKeys.withApproval")}</Badge>
-                )}
-              </span>,
-              key.state === "active" ? (
-                <RowActions
-                  key="a"
-                  label={key.name}
-                  actions={[
-                    {
-                      label: t("setupKeys.revoke"),
-                      action: revokeSetupKey.bind(null, key.id),
-                      confirm: t("setupKeys.revokeConfirm"),
-                      destructive: true,
-                    },
-                  ]}
-                />
-              ) : null,
-            ],
+                </span>
+              ),
+              actions:
+                key.state === "active" ? (
+                  <RowActions
+                    label={key.name}
+                    actions={[
+                      {
+                        label: t("setupKeys.revoke"),
+                        action: revokeSetupKey.bind(null, key.id),
+                        confirm: t("setupKeys.revokeConfirm"),
+                        destructive: true,
+                      },
+                    ]}
+                  />
+                ) : null,
+            },
           }))}
           empty={t("setupKeys.empty")}
           emptyIcon={KeyRoundIcon}
@@ -191,6 +207,7 @@ function NodesTab({
   sync,
   q,
   page,
+  sort,
   format,
 }: {
   t: Translate
@@ -198,10 +215,10 @@ function NodesTab({
   sync: { signing_key: string; version: number }
   q?: string
   page?: string
+  sort?: string
   format: (date: string) => string
 }) {
   const shown = nodes.filter((n) => matches(q, n.name, n.role, n.region))
-  const paged = paginate(shown, page)
   const approved = nodes.filter((n) => n.approved)
   const inSync = approved.filter(
     (n) => (n.reported_version ?? 0) >= sync.version && sync.version > 0
@@ -227,74 +244,81 @@ function NodesTab({
           { label: t("nodes.configVersion"), value: sync.version },
         ]}
       />
-      <DataTable
+      <PagedTable
+        id="nodes"
+        page={page}
+        params={{ q, tab: "nodes" }}
+        sort={{ value: sort }}
         toolbar={
           <>
             <SearchField
               placeholder={t("search.table")}
               value={q}
-              keep={{ tab: "nodes" }}
+              keep={{ tab: "nodes", sort }}
             />
             <p className="text-sm text-muted-foreground">{t("nodes.hint")}</p>
           </>
         }
         columns={[
-          t("common.name"),
-          t("common.role"),
-          t("nodes.region"),
-          t("nodes.version"),
-          t("nodes.status"),
-          t("nodes.lastSeen"),
-          { label: "", align: "right", className: "w-12" },
+          { id: "name", header: t("common.name"), sortable: true },
+          { id: "role", header: t("common.role"), sortable: true },
+          { id: "region", header: t("nodes.region"), sortable: true },
+          { id: "version", header: t("nodes.version"), sortable: true },
+          { id: "status", header: t("nodes.status") },
+          { id: "lastSeen", header: t("nodes.lastSeen"), sortable: true },
+          { id: "actions", header: "", align: "right", className: "w-12" },
         ]}
-        rows={paged.rows.map((node) => ({
-          key: node.id,
-          cells: [
-            <span key="n" className="font-medium">
-              {node.name}
-            </span>,
-            t(ROLES[node.role]),
-            node.region ?? "–",
-            <span key="v" className="tabular-nums">
-              {node.reported_version ?? "–"}
-            </span>,
-            nodeStatus(node, sync.version, t),
-            node.last_seen_at ? format(node.last_seen_at) : t("nodes.never"),
-            <RowActions
-              key="a"
-              label={node.name}
-              actions={[
-                node.approved
-                  ? {
-                      label: t("nodes.rotate"),
-                      action: rotateNode.bind(null, node.id),
-                      confirm: t("nodes.rotateConfirm"),
-                      success: t("nodes.rotateRequested"),
-                    }
-                  : {
-                      label: t("nodes.approve"),
-                      action: approveNode.bind(null, node.id),
-                      success: t("nodes.approved"),
-                    },
-                {
-                  label: t("common.delete"),
-                  action: removeNode.bind(null, node.id),
-                  confirm: t("nodes.deleteConfirm", { name: node.name }),
-                  destructive: true,
-                },
-              ]}
-            />,
-          ],
+        rows={shown.map((node) => ({
+          id: node.id,
+          sortValues: {
+            name: node.name,
+            role: t(ROLES[node.role]),
+            region: node.region,
+            version: node.reported_version,
+            lastSeen: node.last_seen_at,
+          },
+          cells: {
+            name: <span className="font-medium">{node.name}</span>,
+            role: t(ROLES[node.role]),
+            region: node.region ?? "–",
+            version: (
+              <span className="tabular-nums">
+                {node.reported_version ?? "–"}
+              </span>
+            ),
+            status: nodeStatus(node, sync.version, t),
+            lastSeen: node.last_seen_at
+              ? format(node.last_seen_at)
+              : t("nodes.never"),
+            actions: (
+              <RowActions
+                label={node.name}
+                actions={[
+                  node.approved
+                    ? {
+                        label: t("nodes.rotate"),
+                        action: rotateNode.bind(null, node.id),
+                        confirm: t("nodes.rotateConfirm"),
+                        success: t("nodes.rotateRequested"),
+                      }
+                    : {
+                        label: t("nodes.approve"),
+                        action: approveNode.bind(null, node.id),
+                        success: t("nodes.approved"),
+                      },
+                  {
+                    label: t("common.delete"),
+                    action: removeNode.bind(null, node.id),
+                    confirm: t("nodes.deleteConfirm", { name: node.name }),
+                    destructive: true,
+                  },
+                ]}
+              />
+            ),
+          },
         }))}
         empty={q ? t("search.noResults") : t("nodes.empty")}
         emptyIcon={ServerIcon}
-        footer={
-          <Pager
-            page={paged.page}
-            total={paged.total}
-            params={{ q, tab: "nodes" }}
-          />
-        }
       />
       <Card>
         <CardHeader>

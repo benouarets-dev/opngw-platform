@@ -70,40 +70,47 @@ export default async function SettingsPage() {
           className="pb-0"
         >
           <DataTable
+            id="passkeys"
             bare
             columns={[
-              t("settings.passkeyName"),
-              t("settings.created"),
-              t("settings.lastUsed"),
-              { label: "", align: "right", className: "w-12" },
+              { id: "name", header: t("settings.passkeyName"), sortable: true },
+              { id: "created", header: t("settings.created"), sortable: true },
+              {
+                id: "lastUsed",
+                header: t("settings.lastUsed"),
+                sortable: true,
+              },
+              { id: "actions", header: "", align: "right", className: "w-12" },
             ]}
             rows={passkeys.map((p) => ({
-              key: p.id,
-              cells: [
-                <span key="n" className="font-medium">
-                  {p.name}
-                </span>,
-                date.format(new Date(p.created_at)),
-                p.last_used_at
+              id: p.id,
+              sortValues: {
+                created: p.created_at,
+                lastUsed: p.last_used_at,
+              },
+              cells: {
+                name: <span className="font-medium">{p.name}</span>,
+                created: date.format(new Date(p.created_at)),
+                lastUsed: p.last_used_at
                   ? date.format(new Date(p.last_used_at))
                   : t("nodes.never"),
-                passkeys.length > 1 ? (
-                  <RowActions
-                    key="a"
-                    label={p.name}
-                    actions={[
-                      {
-                        label: t("common.delete"),
-                        action: removePasskey.bind(null, p.id),
-                        confirm: t("settings.removePasskeyConfirm", {
-                          name: p.name,
-                        }),
-                        destructive: true,
-                      },
-                    ]}
-                  />
-                ) : null,
-              ],
+                actions:
+                  passkeys.length > 1 ? (
+                    <RowActions
+                      label={p.name}
+                      actions={[
+                        {
+                          label: t("common.delete"),
+                          action: removePasskey.bind(null, p.id),
+                          confirm: t("settings.removePasskeyConfirm", {
+                            name: p.name,
+                          }),
+                          destructive: true,
+                        },
+                      ]}
+                    />
+                  ) : null,
+              },
             }))}
             empty={t("settings.noPasskeys")}
             emptyIcon={KeyRoundIcon}
@@ -119,31 +126,42 @@ export default async function SettingsPage() {
           description={t("sessions.hint")}
         >
           <DataTable
+            id="sessions"
             bare
             columns={[
-              t("sessions.started"),
-              t("sessions.lastSeen"),
-              t("sessions.expires"),
-              t("sessions.kind"),
-              { label: "", align: "right", className: "w-12" },
+              { id: "started", header: t("sessions.started"), sortable: true },
+              {
+                id: "lastSeen",
+                header: t("sessions.lastSeen"),
+                sortable: true,
+              },
+              { id: "expires", header: t("sessions.expires"), sortable: true },
+              { id: "kind", header: t("sessions.kind") },
+              { id: "actions", header: "", align: "right", className: "w-12" },
             ]}
             rows={sessions.map((s) => ({
-              key: s.id,
-              cells: [
-                dateTime.format(new Date(s.created_at)),
-                dateTime.format(new Date(s.last_seen_at)),
-                dateTime.format(new Date(s.expires_at)),
-                <span key="k" className="flex flex-wrap items-center gap-2">
-                  {s.persistent
-                    ? t("sessions.persistent")
-                    : t("sessions.temporary")}
-                  {s.current && (
-                    <Badge variant="secondary">{t("sessions.current")}</Badge>
-                  )}
-                </span>,
-                s.current ? null : (
+              id: s.id,
+              sortValues: {
+                started: s.created_at,
+                lastSeen: s.last_seen_at,
+                expires: s.expires_at,
+              },
+              cells: {
+                started: dateTime.format(new Date(s.created_at)),
+                lastSeen: dateTime.format(new Date(s.last_seen_at)),
+                expires: dateTime.format(new Date(s.expires_at)),
+                kind: (
+                  <span className="flex flex-wrap items-center gap-2">
+                    {s.persistent
+                      ? t("sessions.persistent")
+                      : t("sessions.temporary")}
+                    {s.current && (
+                      <Badge variant="secondary">{t("sessions.current")}</Badge>
+                    )}
+                  </span>
+                ),
+                actions: s.current ? null : (
                   <RowActions
-                    key="a"
                     actions={[
                       {
                         label: t("sessions.revoke"),
@@ -154,7 +172,7 @@ export default async function SettingsPage() {
                     ]}
                   />
                 ),
-              ],
+              },
             }))}
             empty={t("sessions.empty")}
             emptyIcon={MonitorSmartphoneIcon}

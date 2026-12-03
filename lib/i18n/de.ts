@@ -456,6 +456,8 @@ export const de: Messages = {
   "pager.range": "{from}–{to} von {total}",
   "pager.previous": "Vorherige Seite",
   "pager.next": "Nächste Seite",
+  "table.columns": "Spalten",
+  "table.showColumns": "Spalten anzeigen",
   "appAuth.title": "opngw-App verbinden",
   "appAuth.question":
     "Der opngw-App auf {name} erlauben, als {email} die Updates dieser Plattform zu verwalten?",

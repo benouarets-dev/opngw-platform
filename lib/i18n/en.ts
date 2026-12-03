@@ -446,6 +446,8 @@ export const en = {
   "pager.range": "{from}–{to} of {total}",
   "pager.previous": "Previous page",
   "pager.next": "Next page",
+  "table.columns": "Columns",
+  "table.showColumns": "Show columns",
   "appAuth.title": "Connect the opngw app",
   "appAuth.question":
     "Allow the opngw app on {name} to manage this platform's updates as {email}?",
