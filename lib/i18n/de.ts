@@ -461,4 +461,11 @@ export const de: Messages = {
   "appAuth.invalidTitle": "Ungültige Anfrage",
   "appAuth.invalid":
     "Diese Anmeldeanfrage kam nicht aus der opngw-App. Starte die Verbindung in der App erneut.",
+  "common.retry": "Erneut versuchen",
+  "common.actions": "Aktionen",
+  "error.notFound": "Seite nicht gefunden",
+  "error.notFoundHint":
+    "Diese Seite gibt es nicht, oder du kannst sie nicht sehen.",
+  "error.home": "Zur Startseite",
+  "overview.openLiveView": "Live-Ansicht",
 }

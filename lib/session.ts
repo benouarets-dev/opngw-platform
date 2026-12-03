@@ -30,3 +30,10 @@ export function canWrite(entry: MeTenant) {
 export function canDeploy(entry: MeTenant) {
   return entry.role === "admin" || entry.role === "operator"
 }
+
+/** The signed-in platform admin; 404 for everyone else (the control plane enforces it too). */
+export async function requirePlatformAdmin(): Promise<Me> {
+  const me = await getMe()
+  if (!me.user.platform_admin) notFound()
+  return me
+}

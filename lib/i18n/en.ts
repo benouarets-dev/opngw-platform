@@ -451,6 +451,12 @@ export const en = {
   "appAuth.invalidTitle": "Invalid request",
   "appAuth.invalid":
     "This sign-in request did not come from the opngw app. Start the connection again in the app.",
+  "common.retry": "Try again",
+  "common.actions": "Actions",
+  "error.notFound": "Page not found",
+  "error.notFoundHint": "This page does not exist, or you cannot see it.",
+  "error.home": "Back to the start",
+  "overview.openLiveView": "Live view",
 } as const
 
 export type MessageKey = keyof typeof en
