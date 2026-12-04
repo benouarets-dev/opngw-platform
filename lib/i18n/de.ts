@@ -570,4 +570,11 @@ export const de: Messages = {
   "settings.themeSystem": "System",
   "settings.themeLight": "Hell",
   "settings.themeDark": "Dunkel",
+  "shortcuts.title": "Tastenkürzel",
+  "shortcuts.hint": "Drücke überall ?, um diese Liste zu zeigen.",
+  "shortcuts.search": "Seiten suchen",
+  "shortcuts.listSearch": "In der aktuellen Liste suchen",
+  "shortcuts.theme": "Hell und dunkel umschalten",
+  "shortcuts.help": "Tastenkürzel anzeigen",
+  "shortcuts.close": "Dialog oder Menü schließen",
 }

@@ -20,8 +20,8 @@ export interface TopBarLink {
 
 /**
  * The bar above the page: the sidebar toggle and an optional area switcher on the left, the page's
- * name in the middle (with a pulsing dot for live views), the "Create new" menu and further
- * actions (search, help) on the right. `linkAs` takes a framework link (e.g. Next.js `Link`).
+ * name in the middle (with a pulsing dot for live views), the "Create new" menu (only its + below
+ * `md`) and further actions (help, the search and shortcuts dialogs) on the right. `linkAs` takes a framework link (e.g. Next.js `Link`).
  */
 export function TopBar({
   title,
@@ -42,7 +42,7 @@ export function TopBar({
   create?: TopBarLink[]
   createLabel?: string
   linkAs?: React.ElementType
-  /** Right of the create menu: search, help buttons. */
+  /** Right of the create menu: help buttons, the search and shortcuts dialogs. */
   children?: React.ReactNode
 }) {
   return (
@@ -91,7 +91,7 @@ export function TopBar({
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
               <PlusIcon data-icon="inline-start" />
-              <span className="hidden sm:inline">{createLabel}</span>
+              <span className="hidden md:inline">{createLabel}</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
               {create.map((link) => (

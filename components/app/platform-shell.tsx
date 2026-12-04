@@ -16,6 +16,7 @@ import {
   SearchCommand,
   type SearchItem,
 } from "@/components/opngw/search-command"
+import { ShortcutsDialog } from "@/components/opngw/shortcuts-dialog"
 import { TopBar } from "@/components/opngw/top-bar"
 import { UserMenu } from "@/components/opngw/user-menu"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -35,7 +36,7 @@ const LANGUAGES = [
 /**
  * The frame of the platform console from the @opngw/ui shell items: the sidebar with the platform
  * in the switcher's place and the person at the bottom, the top bar with the page's name, "Create
- * new" (platform admins), ⌘K search and the help buttons. App glue only: navigation, texts and
+ * new" (platform admins), the help buttons, ⌘K search and the "?" shortcuts list. App glue only: navigation, texts and
  * actions of this app go in as props.
  */
 export function PlatformShell({
@@ -129,18 +130,28 @@ export function PlatformShell({
           createLabel={t("nav.createNew")}
           linkAs={Link}
         >
-          <SearchCommand
-            items={search}
-            onNavigate={router.push}
-            label={t("search.find")}
-            placeholder={t("search.placeholder")}
-            empty={t("search.empty")}
-          />
           <HelpButtons
             docsUrl={DOCS_URL}
             docsLabel={t("nav.docs")}
             agentLabel={t("nav.agent")}
             agentHint={t("nav.agentSoon")}
+          />
+          <SearchCommand
+            items={search}
+            onNavigate={router.push}
+            placeholder={t("search.placeholder")}
+            empty={t("search.empty")}
+          />
+          <ShortcutsDialog
+            labels={{
+              title: t("shortcuts.title"),
+              hint: t("shortcuts.hint"),
+              search: t("shortcuts.search"),
+              listSearch: t("shortcuts.listSearch"),
+              theme: t("shortcuts.theme"),
+              help: t("shortcuts.help"),
+              close: t("shortcuts.close"),
+            }}
           />
         </TopBar>
         {children}

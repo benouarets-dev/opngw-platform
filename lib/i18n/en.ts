@@ -559,6 +559,13 @@ export const en = {
   "settings.themeSystem": "System",
   "settings.themeLight": "Light",
   "settings.themeDark": "Dark",
+  "shortcuts.title": "Keyboard shortcuts",
+  "shortcuts.hint": "Press ? anywhere to show this list.",
+  "shortcuts.search": "Search pages",
+  "shortcuts.listSearch": "Search the current list",
+  "shortcuts.theme": "Toggle light and dark",
+  "shortcuts.help": "Show keyboard shortcuts",
+  "shortcuts.close": "Close a dialog or menu",
 } as const
 
 export type MessageKey = keyof typeof en
