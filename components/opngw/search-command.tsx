@@ -33,8 +33,9 @@ export function SearchCommand({
 }) {
   const [open, setOpen] = React.useState(false)
 
-  // ⌘K / Ctrl+K while mounted (a ref callback with cleanup, no effect).
-  const shortcut = React.useCallback((node: HTMLSpanElement | null) => {
+  // ⌘K / Ctrl+K while the hidden marker is mounted: a plain ref callback with cleanup (no
+  // effect, no manual memoization).
+  const shortcut = (node: HTMLSpanElement | null) => {
     if (!node) return
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -44,7 +45,7 @@ export function SearchCommand({
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [])
+  }
 
   const sections = [...new Set(items.map((i) => i.section))]
   return (

@@ -129,8 +129,10 @@ function ConfirmSubmit({
   labels: ActionFormLabels
 }) {
   const { pending } = useFormStatus()
+  // Controlled, so the dialog is closed before the form submits (focus returns to the form).
+  const [open, setOpen] = React.useState(false)
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger
         render={
           <Button
@@ -154,7 +156,10 @@ function ConfirmSubmit({
           <AlertDialogCancel>{labels.cancel}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? "destructive" : "default"}
-            onClick={() => form.current?.requestSubmit()}
+            onClick={() => {
+              setOpen(false)
+              form.current?.requestSubmit()
+            }}
           >
             {confirmLabel ?? children}
           </AlertDialogAction>

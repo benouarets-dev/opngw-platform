@@ -43,6 +43,15 @@ export interface UserMenuLink {
   external?: boolean
 }
 
+/** An extra entry above sign out (e.g. "Sign out everywhere"). */
+export interface UserMenuAction {
+  label: React.ReactNode
+  icon: LucideIcon
+  onSelect: () => void | Promise<void>
+  /** Shown in the destructive colour. */
+  destructive?: boolean
+}
+
 export interface UserMenuLanguage {
   value: string
   label: string
@@ -61,8 +70,9 @@ const LABELS = {
 
 /**
  * The person at the bottom of the sidebar (avatar, name, email): links, the theme as a submenu
- * (next-themes), the language and sign out. Language and sign out are callbacks, e.g. Server
- * Actions; without `languages` or `onSignOut` their entries are left out. `linkAs` takes a
+ * (next-themes), the language, extra `actions` and sign out. Language, actions and sign out are
+ * callbacks, e.g. Server Actions; without `languages`, `actions` or `onSignOut` their entries are
+ * left out. `linkAs` takes a
  * framework link (e.g. Next.js `Link`) for internal links.
  */
 export function UserMenu({
@@ -72,6 +82,7 @@ export function UserMenu({
   locale,
   onLocaleChange,
   onSignOut,
+  actions = [],
   linkAs: LinkAs = "a",
   labels: custom,
 }: {
@@ -81,6 +92,8 @@ export function UserMenu({
   locale?: string
   onLocaleChange?: (locale: string) => void | Promise<void>
   onSignOut?: () => void | Promise<void>
+  /** Extra entries in the last group, before sign out (e.g. "Sign out everywhere"). */
+  actions?: UserMenuAction[]
   linkAs?: React.ElementType
   labels?: Partial<typeof LABELS>
 }) {
@@ -218,14 +231,28 @@ export function UserMenu({
                 </DropdownMenuSub>
               )}
             </div>
-            {onSignOut && (
+            {(actions.length > 0 || onSignOut) && (
               <>
                 <DropdownMenuSeparator className="mx-0 my-0" />
                 <DropdownMenuGroup className="p-1">
-                  <DropdownMenuItem onClick={() => void onSignOut()}>
-                    <LogOutIcon />
-                    {labels.signOut}
-                  </DropdownMenuItem>
+                  {actions.map(
+                    ({ label, icon: Icon, onSelect, destructive }, i) => (
+                      <DropdownMenuItem
+                        key={i}
+                        variant={destructive ? "destructive" : "default"}
+                        onClick={() => void onSelect()}
+                      >
+                        <Icon />
+                        {label}
+                      </DropdownMenuItem>
+                    )
+                  )}
+                  {onSignOut && (
+                    <DropdownMenuItem onClick={() => void onSignOut()}>
+                      <LogOutIcon />
+                      {labels.signOut}
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuGroup>
               </>
             )}

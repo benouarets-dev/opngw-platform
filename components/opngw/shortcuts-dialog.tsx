@@ -47,8 +47,9 @@ export function ShortcutsDialog({
   const labels = { ...LABELS, ...custom }
   const [open, setOpen] = React.useState(false)
   const mac = React.useSyncExternalStore(noSubscribe, isMac, () => false)
-  // "?" while mounted (a ref callback with cleanup, no effect).
-  const listen = React.useCallback((node: HTMLSpanElement | null) => {
+  // "?" while the hidden marker is mounted: a plain ref callback with cleanup (no effect, no
+  // manual memoization; re-attaching on a render is cheap and keeps the compiler lint clean).
+  const listen = (node: HTMLSpanElement | null) => {
     if (!node) return
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -64,7 +65,7 @@ export function ShortcutsDialog({
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [])
+  }
   const shortcuts: { keys: string[]; label: string }[] = [
     { keys: [mac ? "⌘" : "Ctrl", "K"], label: labels.search },
     { keys: ["/"], label: labels.listSearch },
