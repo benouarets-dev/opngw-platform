@@ -1,6 +1,7 @@
 import {
   ArrowUpCircleIcon,
   Building2Icon,
+  CreditCardIcon,
   FileSearchIcon,
   GitBranchIcon,
   HistoryIcon,
@@ -67,6 +68,19 @@ export function platformNav(admin: boolean): NavItem[][] {
     [
       { href: "/github", label: "nav.github", icon: GitBranchIcon },
       { href: "/updates", label: "nav.updates", icon: ArrowUpCircleIcon },
+    ],
+    [
+      // Usage and billing of the installation (ADR-0110).
+      {
+        href: "/billing",
+        label: "nav.billing",
+        icon: CreditCardIcon,
+        children: [
+          { href: "/billing", label: "nav.billingSettings" },
+          { href: "/billing/plans", label: "nav.billingPlans" },
+          { href: "/billing/accounts", label: "nav.billingAccounts" },
+        ],
+      },
     ],
     [
       { href: "/audit", label: "nav.audit", icon: HistoryIcon },

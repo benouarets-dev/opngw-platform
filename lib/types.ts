@@ -332,3 +332,52 @@ export interface Updates {
   /** GitHub could not be asked. */
   error: string | null
 }
+
+/** Billing settings of the installation (ADR-0110). */
+export interface BillingSettings {
+  enabled: boolean
+  enabled_at: string | null
+  currency: string
+  due_days: number
+  grace_days: number
+  read_only_days: number
+  provider: {
+    provider: "stripe" | "mollie"
+    test_mode: boolean
+    webhook_secret: boolean
+  } | null
+  webhook_url: string
+}
+
+export interface BillingPlan {
+  id: string
+  name: string
+  description: string
+  price_cents: number
+  included_requests: number | null
+  included_bandwidth_bytes: number | null
+  max_routes: number | null
+  max_nodes: number | null
+  request_overage_cents_per_million: number
+  bandwidth_overage_cents_per_gb: number
+  is_default: boolean
+  archived: boolean
+  created_at: string
+  updated_at: string
+  /** Organizations with the plan assigned. */
+  organizations: number
+}
+
+export type DunningState = "active" | "grace" | "read_only" | "suspended"
+
+export interface BillingAccount {
+  organization_id: string
+  organization_name: string
+  plan_id: string | null
+  plan: string | null
+  state: DunningState
+  state_since: string
+  provider: string | null
+  payment_method_ready: boolean
+  usage: { requests: number; bytes_in: number; bytes_out: number }
+}
