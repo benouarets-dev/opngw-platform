@@ -1,10 +1,10 @@
 import { ExternalLinkIcon } from "lucide-react"
 import type { Metadata } from "next"
 
-import { ActionForm } from "@/components/page/action-form"
-import { DetailList } from "@/components/page/detail-list"
-import { PageHeader } from "@/components/page/page-header"
-import { StatusBadge } from "@/components/page/status-badge"
+import { ActionForm } from "@/components/app/action-form"
+import { DetailList } from "@/components/opngw/detail-list"
+import { PageHeader } from "@/components/opngw/page-header"
+import { StatusBadge } from "@/components/opngw/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,

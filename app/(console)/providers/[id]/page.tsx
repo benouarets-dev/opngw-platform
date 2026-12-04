@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
-import { ActionForm } from "@/components/page/action-form"
-import { DangerZone } from "@/components/page/danger-zone"
-import { PageHeader } from "@/components/page/page-header"
+import { ActionForm } from "@/components/app/action-form"
+import { DangerZone } from "@/components/opngw/danger-zone"
+import { PageHeader } from "@/components/opngw/page-header"
 import { Badge } from "@/components/ui/badge"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"

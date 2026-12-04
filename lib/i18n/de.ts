@@ -566,4 +566,8 @@ export const de: Messages = {
   "orgs.tenants": "Tenants",
   "nodes.filterApproved": "Freigegeben",
   "filter.updated": "Zuletzt geändert",
+  "nav.themeLabel": "Erscheinungsbild",
+  "settings.themeSystem": "System",
+  "settings.themeLight": "Hell",
+  "settings.themeDark": "Dunkel",
 }

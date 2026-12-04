@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 
-import { ActionForm } from "@/components/page/action-form"
-import { PageHeader } from "@/components/page/page-header"
-import { StatusBadge } from "@/components/page/status-badge"
+import { ActionForm } from "@/components/app/action-form"
+import { PageHeader } from "@/components/opngw/page-header"
+import { StatusBadge } from "@/components/opngw/status-badge"
 import { load } from "@/lib/control"
 import { getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"

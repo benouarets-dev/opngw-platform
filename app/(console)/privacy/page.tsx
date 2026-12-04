@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 
-import { ActionForm } from "@/components/page/action-form"
+import { ActionForm } from "@/components/app/action-form"
 import { TextField } from "@/components/page/fields"
-import { PageHeader } from "@/components/page/page-header"
+import { PageHeader } from "@/components/opngw/page-header"
 import { getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"
 

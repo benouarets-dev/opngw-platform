@@ -555,6 +555,10 @@ export const en = {
   "orgs.tenants": "Tenants",
   "nodes.filterApproved": "Approved",
   "filter.updated": "Last updated",
+  "nav.themeLabel": "Theme",
+  "settings.themeSystem": "System",
+  "settings.themeLight": "Light",
+  "settings.themeDark": "Dark",
 } as const
 
 export type MessageKey = keyof typeof en

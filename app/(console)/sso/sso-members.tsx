@@ -1,9 +1,9 @@
 import { LockIcon, LockOpenIcon, UserIcon } from "lucide-react"
 
-import { ActionForm } from "@/components/page/action-form"
+import { ActionForm } from "@/components/app/action-form"
 import { PagedTable } from "@/components/page/paged-table"
-import { NameCell } from "@/components/page/name-cell"
-import { StatusBadge } from "@/components/page/status-badge"
+import { NameCell } from "@/components/app/name-cell"
+import { StatusBadge } from "@/components/opngw/status-badge"
 import { getT } from "@/lib/i18n/server"
 import { bindAll, bindUser, unbindUser } from "@/lib/sso-actions"
 import type { IdentityProvider, User } from "@/lib/types"

@@ -3,10 +3,10 @@ import type { Metadata } from "next"
 
 import { MetricCell } from "@/components/opngw/metric-cell"
 import { MetricStrip } from "@/components/opngw/metric-strip"
-import { ActionForm } from "@/components/page/action-form"
-import { Code } from "@/components/page/code"
-import { PageHeader } from "@/components/page/page-header"
-import { StatusBadge } from "@/components/page/status-badge"
+import { ActionForm } from "@/components/app/action-form"
+import { Code } from "@/components/app/code"
+import { PageHeader } from "@/components/opngw/page-header"
+import { StatusBadge } from "@/components/opngw/status-badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Card,

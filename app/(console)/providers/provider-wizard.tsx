@@ -8,8 +8,8 @@ import {
   type Action,
   ActionForm,
   SubmitButton,
-} from "@/components/page/action-form"
-import { Stepper } from "@/components/page/stepper"
+} from "@/components/app/action-form"
+import { Stepper } from "@/components/opngw/stepper"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {

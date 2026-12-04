@@ -1,8 +1,8 @@
 import { DownloadIcon } from "lucide-react"
 import Link from "next/link"
 
-import { type Action, ActionForm } from "@/components/page/action-form"
-import { CopyValue } from "@/components/page/copy-button"
+import { type Action, ActionForm } from "@/components/app/action-form"
+import { CopyValue } from "@/components/app/copy-button"
 import {
   CheckboxField,
   TextAreaField,

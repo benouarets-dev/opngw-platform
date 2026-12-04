@@ -6,18 +6,23 @@ import {
 } from "lucide-react"
 import type { Metadata } from "next"
 
-import { ActionForm } from "@/components/page/action-form"
-import { DataTable } from "@/components/page/data-table"
-import { NameCell } from "@/components/page/name-cell"
-import { PageHeader } from "@/components/page/page-header"
+import { ActionForm } from "@/components/app/action-form"
+import { DataTable } from "@/components/app/data-table"
+import { NameCell } from "@/components/app/name-cell"
+import { PageHeader } from "@/components/opngw/page-header"
 import { TocLayout } from "@/components/page/layouts"
-import { SectionCard } from "@/components/page/section-card"
+import { SectionCard } from "@/components/app/section-card"
 import { Badge } from "@/components/ui/badge"
 import { CardFooter } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 
-import { generateRecoveryCodes, removePasskey, revokeSession } from "./actions"
+import {
+  endAllSessions,
+  generateRecoveryCodes,
+  removePasskey,
+  revokeSession,
+} from "./actions"
 import { AddPasskey } from "./add-passkey"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -122,6 +127,15 @@ export default async function SettingsPage() {
           flush
           title={t("sessions.title")}
           description={t("sessions.hint")}
+          action={
+            <ActionForm
+              action={endAllSessions}
+              submit={t("nav.signOutEverywhere")}
+              success={false}
+              variant="outline"
+              size="sm"
+            />
+          }
         >
           <DataTable
             id="sessions"

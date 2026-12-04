@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
+import { signOutEverywhere } from "@/app/actions"
 import { control, errorMessage } from "@/lib/control"
 import type { Ceremony, FormState } from "@/lib/types"
 
@@ -59,4 +60,10 @@ export async function generateRecoveryCodes(
 
 export async function revokeSession(id: string, _state: FormState) {
   return run(() => control(`/account/sessions/${id}`, { method: "DELETE" }))
+}
+
+/** Ends every session of the person, this one included, and goes to the sign-in page. */
+export async function endAllSessions(): Promise<FormState> {
+  await signOutEverywhere()
+  return {}
 }

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { toast } from "sonner"
 
-import type { Action } from "@/components/page/action-form"
+import type { Action } from "@/components/app/action-form"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/lib/i18n/client"
 import type { UpdateChannel } from "@/lib/types"

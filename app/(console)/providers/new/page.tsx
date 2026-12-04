@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
-import { PageHeader } from "@/components/page/page-header"
+import { PageHeader } from "@/components/opngw/page-header"
 import { load } from "@/lib/control"
 import { getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"
