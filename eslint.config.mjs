@@ -21,6 +21,14 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  {
+    // @opngw/ui registry files stay as shipped. The shortcuts dialog's ref callback lists no
+    // dependencies although it uses the state setter (reported to the registry).
+    files: ["components/opngw/shortcuts-dialog.tsx"],
+    rules: {
+      "react-hooks/preserve-manual-memoization": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
