@@ -703,4 +703,65 @@ export const de: Messages = {
   "billing.state.grace": "Überfällig",
   "billing.state.read_only": "Nur lesend",
   "billing.state.suspended": "Gesperrt",
+  "nav.reservedDomains": "Reservierte Domains",
+  "orgs.platform": "Plattform",
+  "orgs.platformHint":
+    "Plattform-Organisation: darf die reservierten Domains der Installation nutzen",
+  "orgDetail.tenantsHint": "Tenants dieser Organisation.",
+  "orgDetail.platformTitle": "Plattform-Organisation",
+  "orgDetail.platformOn":
+    "Diese Organisation darf die reservierten Domains der Installation ({suffixes}) für Routen, Anwendungen, Zertifikate, Benutzerverzeichnisse, E-Mail und DNS nutzen.",
+  "orgDetail.platformOff":
+    "Wie jede andere Organisation darf diese die reservierten Domains der Installation ({suffixes}) nicht nutzen. Markiere die Organisation, die die eigenen Dienste der Installation betreibt, als Plattform-Organisation.",
+  "orgDetail.platformNone":
+    "Derzeit sind keine Domains reserviert; die Markierung wirkt, sobald es welche gibt.",
+  "orgDetail.enable": "Als Plattform-Organisation markieren",
+  "orgDetail.disable": "Markierung entfernen",
+  "orgDetail.enableConfirm":
+    "{name} darf dann die reservierten Domains der Installation nutzen, auch die Domain der Konsolen. Markiere nur Organisationen der Betreiber dieser Installation.",
+  "orgDetail.disableConfirm":
+    "{name} kann dann keine Hosts unter den reservierten Domains mehr beanspruchen. Bestehende Routen und Anwendungen laufen weiter und erscheinen als Verstöße.",
+  "orgDetail.marked": "Markiert am {date}",
+  "orgDetail.violations": "Hosts unter reservierten Domains",
+  "orgDetail.violationsHint":
+    "Beansprucht, bevor die Domain reserviert wurde; nichts wird gelöscht.",
+  "reserved.title": "Reservierte Domains",
+  "reserved.hint":
+    "Domains dieser Installation, die nur Plattform-Organisationen als Hosts nutzen dürfen (ADR-0113).",
+  "reserved.inForce": "Gültig",
+  "reserved.defaults": "Standard aus der Konfiguration",
+  "reserved.defaultsHint":
+    "Die übergeordneten Domains der Tenant-Konsole, der Plattform-Routen und der Registry.",
+  "reserved.customized": "Von einem Plattform-Administrator festgelegt",
+  "reserved.usingDefaults": "Standard",
+  "reserved.none": "Nichts ist reserviert.",
+  "reserved.edit": "Reservierte Domains ändern",
+  "reserved.editHint":
+    "Eine Domain pro Zeile, z. B. opngw.com; ihre Subdomains sind mit reserviert. Eine leere Liste reserviert nichts.",
+  "reserved.domains": "Domains",
+  "reserved.useDefaults": "Standard verwenden",
+  "reserved.useDefaultsConfirm":
+    "Die reservierten Domains folgen wieder der Konfiguration: {defaults}.",
+  "reserved.violations": "Verstöße",
+  "reserved.violationsHint":
+    "Hosts, die Organisationen ohne Plattform-Markierung unter einer reservierten Domain beansprucht haben, bevor sie reserviert wurde. Sie laufen weiter; nichts wird gelöscht.",
+  "reserved.noViolations":
+    "Keine Organisation beansprucht einen Host unter einer reservierten Domain.",
+  "reserved.organization": "Organisation",
+  "reserved.tenant": "Tenant",
+  "reserved.kind": "Art",
+  "reserved.host": "Host",
+  "reserved.suffix": "Reservierte Domain",
+  "reserved.kind.route": "Route",
+  "reserved.kind.application": "Anwendung",
+  "reserved.kind.directory": "Benutzerverzeichnis",
+  "reserved.kind.certificate": "Öffentliches Zertifikat",
+  "reserved.kind.ca_certificate": "CA-Zertifikat",
+  "reserved.kind.email_domain": "E-Mail-Domain",
+  "reserved.kind.dns_zone": "DNS-Zone",
+  "reserved.kind.org_domain": "Verifizierte Domain",
+  "reserved.platformOrgs": "Plattform-Organisationen",
+  "reserved.platformOrgsHint":
+    "Markiert werden sie auf der Seite der Organisation.",
+  "reserved.noPlatformOrgs": "Noch ist keine Organisation markiert.",
 }

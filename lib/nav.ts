@@ -4,6 +4,7 @@ import {
   CreditCardIcon,
   FileSearchIcon,
   GitBranchIcon,
+  GlobeLockIcon,
   HistoryIcon,
   type LucideIcon,
   ServerIcon,
@@ -42,7 +43,20 @@ const SETTINGS: NavItem = {
 export function platformNav(admin: boolean): NavItem[][] {
   if (!admin) return [[SETTINGS]]
   return [
-    [{ href: "/", label: "nav.organizations", icon: Building2Icon }],
+    [
+      {
+        href: "/",
+        label: "nav.organizations",
+        icon: Building2Icon,
+        match: ["/organizations"],
+      },
+      // The installation's own domains (ADR-0113).
+      {
+        href: "/reserved-domains",
+        label: "nav.reservedDomains",
+        icon: GlobeLockIcon,
+      },
+    ],
     [
       {
         href: "/nodes",

@@ -691,6 +691,66 @@ export const en = {
   "billing.state.grace": "Overdue",
   "billing.state.read_only": "Read-only",
   "billing.state.suspended": "Suspended",
+  "nav.reservedDomains": "Reserved domains",
+  "orgs.platform": "Platform",
+  "orgs.platformHint":
+    "Platform organization: may use the installation's reserved domains",
+  "orgDetail.tenantsHint": "Tenants of this organization.",
+  "orgDetail.platformTitle": "Platform organization",
+  "orgDetail.platformOn":
+    "This organization may use the installation's reserved domains ({suffixes}) for routes, applications, certificates, user directories, email and DNS.",
+  "orgDetail.platformOff":
+    "Like every other organization, this one may not use the installation's reserved domains ({suffixes}). Mark the organization that runs the installation's own services as platform organization.",
+  "orgDetail.platformNone":
+    "No domains are reserved right now; the mark takes effect once there are some.",
+  "orgDetail.enable": "Mark as platform organization",
+  "orgDetail.disable": "Remove the mark",
+  "orgDetail.enableConfirm":
+    "{name} may then use the installation's reserved domains, including the consoles' domain. Only mark organizations run by the operators of this installation.",
+  "orgDetail.disableConfirm":
+    "{name} can then no longer claim hosts under the reserved domains. Existing routes and applications keep working and are listed as violations.",
+  "orgDetail.marked": "Marked {date}",
+  "orgDetail.violations": "Hosts under reserved domains",
+  "orgDetail.violationsHint":
+    "Claimed before the domain was reserved; nothing is deleted.",
+  "reserved.title": "Reserved domains",
+  "reserved.hint":
+    "Domains of this installation that only platform organizations may use as hosts (ADR-0113).",
+  "reserved.inForce": "In force",
+  "reserved.defaults": "Defaults from the configuration",
+  "reserved.defaultsHint":
+    "The parent domains of the tenant console, the platform routes and the registry.",
+  "reserved.customized": "Set by a platform administrator",
+  "reserved.usingDefaults": "Defaults",
+  "reserved.none": "Nothing is reserved.",
+  "reserved.edit": "Change reserved domains",
+  "reserved.editHint":
+    "One domain per line, e.g. opngw.com; its subdomains are reserved too. An empty list reserves nothing.",
+  "reserved.domains": "Domains",
+  "reserved.useDefaults": "Use defaults",
+  "reserved.useDefaultsConfirm":
+    "The reserved domains follow the configuration again: {defaults}.",
+  "reserved.violations": "Violations",
+  "reserved.violationsHint":
+    "Hosts organizations that are no platform organizations claimed under a reserved domain before it was reserved. They keep working; nothing is deleted.",
+  "reserved.noViolations":
+    "No organization claims a host under a reserved domain.",
+  "reserved.organization": "Organization",
+  "reserved.tenant": "Tenant",
+  "reserved.kind": "Kind",
+  "reserved.host": "Host",
+  "reserved.suffix": "Reserved domain",
+  "reserved.kind.route": "Route",
+  "reserved.kind.application": "Application",
+  "reserved.kind.directory": "User directory",
+  "reserved.kind.certificate": "Public certificate",
+  "reserved.kind.ca_certificate": "CA certificate",
+  "reserved.kind.email_domain": "Email domain",
+  "reserved.kind.dns_zone": "DNS zone",
+  "reserved.kind.org_domain": "Verified domain",
+  "reserved.platformOrgs": "Platform organizations",
+  "reserved.platformOrgsHint": "Mark them on the organization's page.",
+  "reserved.noPlatformOrgs": "No organization is marked yet.",
 } as const
 
 export type MessageKey = keyof typeof en

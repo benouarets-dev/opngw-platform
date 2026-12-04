@@ -20,6 +20,42 @@ export interface Organization {
   created_at: string
 }
 
+/** An organization that may use reserved domains (ADR-0113). */
+export interface PlatformOrganization {
+  organization_id: string
+  marked_at: string
+}
+
+/** What claims a host under a reserved suffix. */
+export type ViolationKind =
+  | "route"
+  | "application"
+  | "directory"
+  | "certificate"
+  | "ca_certificate"
+  | "email_domain"
+  | "dns_zone"
+  | "org_domain"
+
+/** A host another organization claimed under a reserved suffix (reported, never deleted). */
+export interface Violation {
+  organization_id: string
+  tenant_id: string | null
+  kind: ViolationKind
+  id: string
+  host: string
+  suffix: string
+}
+
+/** Reserved domains of the installation (`GET /platform/reserved-domains`, ADR-0113). */
+export interface ReservedDomains {
+  suffixes: string[]
+  defaults: string[]
+  customized: boolean
+  platform_organizations: PlatformOrganization[]
+  violations: Violation[]
+}
+
 export interface Tenant {
   id: string
   organization_id: string

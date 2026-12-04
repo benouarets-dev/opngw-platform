@@ -23,7 +23,7 @@ import { listUrl, newestFirst, oneOf } from "@/lib/list"
 import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
-import type { Organization, Tenant } from "@/lib/types"
+import type { Organization, ReservedDomains, Tenant } from "@/lib/types"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("orgs.title") }
@@ -41,12 +41,26 @@ export default async function OrganizationsPage({
   }>
 }) {
   await requirePlatformAdmin()
-  const [t, locale, query, organizations] = await Promise.all([
+  const [t, locale, query, organizations, reserved] = await Promise.all([
     getT(),
     getLocale(),
     searchParams,
     load<Organization[]>("/organizations"),
+    load<ReservedDomains>("/platform/reserved-domains"),
   ])
+  // Platform organizations may use the installation's reserved domains (ADR-0113).
+  const platform = new Set(
+    reserved.platform_organizations.map((p) => p.organization_id)
+  )
+  const platformBadge = (org: Organization) =>
+    platform.has(org.id) && (
+      <Tooltip>
+        <TooltipTrigger render={<Badge variant="secondary" />}>
+          {t("orgs.platform")}
+        </TooltipTrigger>
+        <TooltipContent>{t("orgs.platformHint")}</TooltipContent>
+      </Tooltip>
+    )
   const view: View = query.view === "grid" ? "grid" : "list"
   const sort = oneOf(["newest", "tenants"] as const, query.sort)
   const state = {
@@ -136,7 +150,17 @@ export default async function OrganizationsPage({
         rows={rows.map(({ organization: org, tenants }) => ({
           id: org.id,
           cells: {
-            name: <NameCell icon={Building2Icon}>{org.name}</NameCell>,
+            name: (
+              <span className="flex items-center gap-2">
+                <Link
+                  href={`/organizations/${org.id}`}
+                  className="hover:underline"
+                >
+                  <NameCell icon={Building2Icon}>{org.name}</NameCell>
+                </Link>
+                {platformBadge(org)}
+              </span>
+            ),
             slug: (
               <code className="font-mono text-xs text-muted-foreground">
                 {org.slug}
@@ -170,8 +194,14 @@ export default async function OrganizationsPage({
           <ResourceCard
             key={org.id}
             icon={Building2Icon}
+            href={`/organizations/${org.id}`}
             title={org.name}
-            meta={<span className="font-mono text-xs">{org.slug}</span>}
+            meta={
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-xs">{org.slug}</span>
+                {platformBadge(org)}
+              </span>
+            }
             footer={t("orgs.summary", {
               count: tenants.length,
               date: date.format(new Date(org.created_at)),
