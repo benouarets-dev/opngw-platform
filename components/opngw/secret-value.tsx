@@ -10,10 +10,13 @@ export function SecretValue({
   value,
   title = "Secret value",
   description = "Copy it now – it is shown only once.",
+  copyLabel,
 }: {
   value: string
   title?: React.ReactNode
   description?: React.ReactNode
+  /** Name of the copy button. */
+  copyLabel?: string
 }) {
   return (
     <Alert data-slot="secret-value">
@@ -21,7 +24,13 @@ export function SecretValue({
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col gap-2">
         <span>{description}</span>
-        <Code value={value} size="sm" wrap className="text-foreground" />
+        <Code
+          value={value}
+          size="sm"
+          wrap
+          copyLabel={copyLabel}
+          className="text-foreground"
+        />
       </AlertDescription>
     </Alert>
   )
