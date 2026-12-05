@@ -17,10 +17,17 @@ async function run(call: () => Promise<unknown>): Promise<FormState> {
   return { ok: true }
 }
 
-/** Chooses which releases are offered: final releases only, or betas too. */
+/** Chooses which releases are offered: final releases only, betas too, or dev builds too. */
 export async function setChannel(channel: UpdateChannel, _state: FormState) {
   return run(() =>
     control("/platform/updates/channel", { method: "PUT", body: { channel } })
+  )
+}
+
+/** Turns automatic updates with health checks and rollback on or off. */
+export async function setAuto(enabled: boolean, _state: FormState) {
+  return run(() =>
+    control("/platform/updates/auto", { method: "PUT", body: { enabled } })
   )
 }
 

@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/lib/i18n/client"
 import type { UpdateChannel } from "@/lib/types"
 
-/** Final or beta releases: a segmented control that saves on change (locked while updating). */
+/** Final, beta or dev releases: a segmented control that saves on change (locked while updating). */
 export function ChannelSwitch({
   channel,
   actions,
@@ -39,7 +39,7 @@ export function ChannelSwitch({
       }}
     >
       <TabsList aria-label={t("updates.channel")} className="w-full">
-        {(["final", "beta"] as const).map((c) => (
+        {(["final", "beta", "dev"] as const).map((c) => (
           <TabsTrigger key={c} value={c} disabled={disabled || pending}>
             {t(`updates.channel.${c}`)}
           </TabsTrigger>

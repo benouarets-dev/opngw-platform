@@ -336,16 +336,27 @@ export interface Release {
   published_at: string
   url: string
   prerelease: boolean
+  /** This version was rolled back on this installation; automatic updates skip it. */
+  bad: boolean
 }
 
-export type UpdateChannel = "final" | "beta"
+export type UpdateChannel = "final" | "beta" | "dev"
+
+/** Health check after an update that failed and caused a rollback. */
+export type UpdateGate = "version" | "control" | "gateway" | "route" | "installer"
 
 /** An update run by the updater container. */
 export interface UpdateJob {
   id: string
   version: string
   channel: UpdateChannel
-  state: "pending" | "running" | "succeeded" | "failed"
+  state: "pending" | "running" | "succeeded" | "failed" | "rolled_back"
+  /** Started by automatic updates rather than a person. */
+  auto: boolean
+  /** Version that ran before this update. */
+  previous: string | null
+  /** Health check that failed after the update. */
+  gate: UpdateGate | null
   requested_by: string
   requested_at: string
   started_at: string | null
@@ -364,6 +375,13 @@ export interface Updates {
   update_available: boolean
   releases: Release[]
   job: UpdateJob | null
+  /** Finished updates, newest first (at most 20). */
+  history: UpdateJob[]
+  /** Installs the newest release of the channel by itself. */
+  auto: boolean
+  auto_interval_secs: number
+  /** Versions rolled back on this installation. */
+  bad: string[]
   checked_at: string | null
   /** GitHub could not be asked. */
   error: string | null
