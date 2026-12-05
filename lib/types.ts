@@ -161,6 +161,10 @@ export interface Deployment {
   routes: number
 }
 
+/** Sync status of a node by role (`GET /api/v1/nodes`). */
+export type NodeSyncStatus =
+  "in_sync" | "behind" | "rejected" | "offline" | "pending"
+
 export interface Node {
   id: string
   name: string
@@ -175,6 +179,10 @@ export interface Node {
   approved: boolean
   rotate_requested: boolean
   token_issued_at: string
+  /** Missing from control planes before the role-aware status. */
+  status?: NodeSyncStatus
+  status_reason?: string | null
+  target_version?: number
 }
 
 export interface SetupKey {

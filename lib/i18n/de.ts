@@ -212,6 +212,7 @@ export const de: Messages = {
   "nodes.inSync": "synchron",
   "nodes.behind": "veraltet",
   "nodes.rejected": "abgelehnt",
+  "nodes.offline": "offline",
   "nodes.never": "nie",
   "nodes.empty": "Keine Nodes registriert.",
   "nodes.signingKey": "Signaturschlüssel (sync.signing_key)",

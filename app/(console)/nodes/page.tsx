@@ -32,7 +32,7 @@ import { listUrl, newestFirst, oneOf } from "@/lib/list"
 import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
-import type { Node, SetupKey } from "@/lib/types"
+import type { Node, NodeSyncStatus, SetupKey } from "@/lib/types"
 
 import { approveNode, removeNode, revokeSetupKey, rotateNode } from "./actions"
 import { ROLES } from "./roles"
@@ -41,8 +41,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("nodes.title") }
 }
 
-/** A node's state: approval, rotation, report and whether it runs the newest configuration. */
+/** Whether a node runs what it should: the API's status by role (gateways the configuration
+ * snapshot, runners their assignment, database and storage nodes their state, liveness for all);
+ * control planes without it fall back to the snapshot version. */
+function syncStatus(node: Node, version: number): NodeSyncStatus {
+  if (node.status) return node.status
+  if (!node.approved) return "pending"
+  if (node.report_ok === false) return "rejected"
+  return (node.reported_version ?? 0) >= version && version > 0
+    ? "in_sync"
+    : "behind"
+}
+
+/** A node's state: approval, rotation, report and whether it runs what it should. */
 function nodeStatus(node: Node, version: number, t: Translate) {
+  const status = syncStatus(node, version)
+  const reason = node.status_reason ?? node.report_error ?? undefined
   if (!node.approved)
     return <StatusBadge tone="warning">{t("nodes.pending")}</StatusBadge>
   if (node.rotate_requested)
@@ -51,15 +65,19 @@ function nodeStatus(node: Node, version: number, t: Translate) {
         {t("nodes.rotating")}
       </StatusBadge>
     )
-  if (node.report_ok === false)
-    return (
-      <span title={node.report_error ?? undefined}>
-        <StatusBadge tone="danger">{t("nodes.rejected")}</StatusBadge>
-      </span>
+  const badge =
+    status === "in_sync" ? (
+      <StatusBadge tone="success">{t("nodes.inSync")}</StatusBadge>
+    ) : status === "rejected" ? (
+      <StatusBadge tone="danger">{t("nodes.rejected")}</StatusBadge>
+    ) : status === "offline" ? (
+      <StatusBadge tone="danger">{t("nodes.offline")}</StatusBadge>
+    ) : status === "pending" ? (
+      <StatusBadge tone="warning">{t("nodes.pending")}</StatusBadge>
+    ) : (
+      <StatusBadge tone="neutral">{t("nodes.behind")}</StatusBadge>
     )
-  if ((node.reported_version ?? 0) >= version && version > 0)
-    return <StatusBadge tone="success">{t("nodes.inSync")}</StatusBadge>
-  return <StatusBadge tone="neutral">{t("nodes.behind")}</StatusBadge>
+  return reason ? <span title={reason}>{badge}</span> : badge
 }
 
 /** Nodes of the installation with their setup keys (tabs `?tab=nodes|setup-keys`). */
@@ -329,7 +347,7 @@ function NodesTab({
   const { sort } = state
   const approved = nodes.filter((n) => n.approved)
   const inSync = approved.filter(
-    (n) => (n.reported_version ?? 0) >= sync.version && sync.version > 0
+    (n) => syncStatus(n, sync.version) === "in_sync"
   )
   const list = paginate(
     nodes

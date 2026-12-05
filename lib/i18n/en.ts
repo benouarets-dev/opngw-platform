@@ -208,6 +208,7 @@ export const en = {
   "nodes.inSync": "in sync",
   "nodes.behind": "behind",
   "nodes.rejected": "rejected",
+  "nodes.offline": "offline",
   "nodes.never": "never",
   "nodes.empty": "No nodes registered.",
   "nodes.signingKey": "Signing key (sync.signing_key)",
