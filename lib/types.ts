@@ -435,3 +435,40 @@ export interface BillingAccount {
   payment_method_ready: boolean
   usage: { requests: number; bytes_in: number; bytes_out: number }
 }
+
+// Outbound email delivery (opngw ADR-0123 §8).
+
+/** A recipient domain the MTA has open connections to or recently failed on. */
+export interface MtaDestination {
+  domain: string
+  /** Connections in use. */
+  busy: number
+  /** Open idle connections. */
+  idle: number
+  last_error: string | null
+}
+
+/** The MTA's counters since the control plane started. */
+export interface MtaStats {
+  attempts: number
+  delivered: number
+  deferred: number
+  bounced: number
+  connections: number
+  reused: number
+  tls_sessions: number
+  plaintext_sessions: number
+  mta_sts_enforced: number
+  mta_sts_failures: number
+  mta_sts_policies: number
+  source_addresses: string[]
+  helo: string
+  destinations: MtaDestination[]
+}
+
+/** How mail leaves the installation: opngw's own MTA (`direct`) or a relay. */
+export interface EmailDelivery {
+  mode: "direct" | "relay"
+  /** Only in direct mode. */
+  mta: MtaStats | null
+}

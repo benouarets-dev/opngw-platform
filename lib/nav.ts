@@ -66,6 +66,8 @@ export function platformNav(admin: boolean): NavItem[][] {
           { href: "/nodes", label: "nav.nodes" },
           { href: "/providers", label: "nav.providers" },
           { href: "/secrets", label: "nav.secrets" },
+          // How mail leaves the installation (ADR-0123 §8).
+          { href: "/email-delivery", label: "nav.emailDelivery" },
         ],
       },
       {

@@ -777,6 +777,48 @@ export const en = {
   "reserved.platformOrgs": "Platform organizations",
   "reserved.platformOrgsHint": "Mark them on the organization's page.",
   "reserved.noPlatformOrgs": "No organization is marked yet.",
+  "nav.emailDelivery": "Email delivery",
+  "emailDelivery.title": "Email delivery",
+  "emailDelivery.hint":
+    "How mail leaves this installation. In direct mode opngw's own MTA looks up each recipient domain's MX hosts and delivers itself; the counters start at zero when the control plane starts.",
+  "emailDelivery.mode.direct": "Direct delivery",
+  "emailDelivery.mode.relay": "Relay",
+  "emailDelivery.unavailable": "Email is not set up",
+  "emailDelivery.unavailableHint":
+    "This installation has no [email] section in its configuration, so tenants cannot send mail.",
+  "emailDelivery.relay": "Mail goes through a relay",
+  "emailDelivery.relayHint":
+    "The configured smarthost delivers the mail. Its counters and logs are with the relay's operator; opngw's own MTA is not in use.",
+  "emailDelivery.sinceStart": "Since start",
+  "emailDelivery.recipients": "Deliveries",
+  "emailDelivery.attempts": "Attempts",
+  "emailDelivery.delivered": "Recipients delivered",
+  "emailDelivery.deferred": "Recipients deferred",
+  "emailDelivery.bounced": "Recipients bounced",
+  "emailDelivery.connections": "Connections",
+  "emailDelivery.opened": "Opened",
+  "emailDelivery.reused": "Reused",
+  "emailDelivery.tlsSessions": "TLS sessions",
+  "emailDelivery.plaintextSessions": "Plaintext sessions",
+  "emailDelivery.share": "{percent} % of all sessions",
+  "emailDelivery.mtaSts": "MTA-STS",
+  "emailDelivery.mtaStsEnforced": "Deliveries under an enforced policy",
+  "emailDelivery.mtaStsFailures": "Held back by a policy",
+  "emailDelivery.mtaStsPolicies": "Policies cached",
+  "emailDelivery.identity": "Sender identity",
+  "emailDelivery.identityHint":
+    "Receiving servers see these addresses and this name; their reverse DNS should match the HELO name.",
+  "emailDelivery.helo": "HELO name",
+  "emailDelivery.sourceAddresses": "Source addresses",
+  "emailDelivery.systemDefault": "Chosen by the operating system",
+  "emailDelivery.destinations": "Destinations",
+  "emailDelivery.destinationsHint":
+    "Recipient domains with open connections or a recent failure.",
+  "emailDelivery.domain": "Domain",
+  "emailDelivery.busy": "In use",
+  "emailDelivery.idle": "Idle",
+  "emailDelivery.lastError": "Last failure",
+  "emailDelivery.noDestinations": "No open connections and no recent failures.",
 } as const
 
 export type MessageKey = keyof typeof en

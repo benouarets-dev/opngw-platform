@@ -790,4 +790,47 @@ export const de: Messages = {
   "reserved.platformOrgsHint":
     "Markiert werden sie auf der Seite der Organisation.",
   "reserved.noPlatformOrgs": "Noch ist keine Organisation markiert.",
+  "nav.emailDelivery": "E-Mail-Zustellung",
+  "emailDelivery.title": "E-Mail-Zustellung",
+  "emailDelivery.hint":
+    "Wie Mails diese Installation verlassen. Bei direkter Zustellung sucht opngws eigener MTA die MX-Hosts jeder Empfängerdomain und stellt selbst zu; die Zähler beginnen beim Start der Control Plane bei null.",
+  "emailDelivery.mode.direct": "Direkte Zustellung",
+  "emailDelivery.mode.relay": "Relay",
+  "emailDelivery.unavailable": "E-Mail ist nicht eingerichtet",
+  "emailDelivery.unavailableHint":
+    "Die Konfiguration dieser Installation hat keinen Abschnitt [email], Tenants können also keine Mails senden.",
+  "emailDelivery.relay": "Mails gehen über ein Relay",
+  "emailDelivery.relayHint":
+    "Der konfigurierte Smarthost stellt die Mails zu. Zähler und Logs liegen beim Betreiber des Relays; opngws eigener MTA wird nicht genutzt.",
+  "emailDelivery.sinceStart": "Seit dem Start",
+  "emailDelivery.recipients": "Zustellungen",
+  "emailDelivery.attempts": "Versuche",
+  "emailDelivery.delivered": "Empfänger zugestellt",
+  "emailDelivery.deferred": "Empfänger zurückgestellt",
+  "emailDelivery.bounced": "Empfänger abgewiesen",
+  "emailDelivery.connections": "Verbindungen",
+  "emailDelivery.opened": "Geöffnet",
+  "emailDelivery.reused": "Wiederverwendet",
+  "emailDelivery.tlsSessions": "TLS-Sitzungen",
+  "emailDelivery.plaintextSessions": "Sitzungen ohne TLS",
+  "emailDelivery.share": "{percent} % aller Sitzungen",
+  "emailDelivery.mtaSts": "MTA-STS",
+  "emailDelivery.mtaStsEnforced": "Zustellungen unter erzwungener Policy",
+  "emailDelivery.mtaStsFailures": "Von einer Policy zurückgehalten",
+  "emailDelivery.mtaStsPolicies": "Policies im Cache",
+  "emailDelivery.identity": "Absenderidentität",
+  "emailDelivery.identityHint":
+    "Empfangende Server sehen diese Adressen und diesen Namen; ihr Reverse-DNS sollte zum HELO-Namen passen.",
+  "emailDelivery.helo": "HELO-Name",
+  "emailDelivery.sourceAddresses": "Quelladressen",
+  "emailDelivery.systemDefault": "Vom Betriebssystem gewählt",
+  "emailDelivery.destinations": "Ziele",
+  "emailDelivery.destinationsHint":
+    "Empfängerdomains mit offenen Verbindungen oder einem kürzlichen Fehler.",
+  "emailDelivery.domain": "Domain",
+  "emailDelivery.busy": "In Benutzung",
+  "emailDelivery.idle": "Leerlauf",
+  "emailDelivery.lastError": "Letzter Fehler",
+  "emailDelivery.noDestinations":
+    "Keine offenen Verbindungen und keine kürzlichen Fehler.",
 }
