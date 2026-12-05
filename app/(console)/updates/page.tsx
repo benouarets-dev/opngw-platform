@@ -113,8 +113,7 @@ export default async function UpdatesPage() {
         </Badge>
       )}
       {release.bad && (
-        <StatusBadge tone="danger">{t("updates.bad")}
-        </StatusBadge>
+        <StatusBadge tone="danger">{t("updates.bad")}</StatusBadge>
       )}
     </>
   )

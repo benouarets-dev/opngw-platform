@@ -351,7 +351,8 @@ export interface Release {
 export type UpdateChannel = "final" | "beta" | "dev"
 
 /** Health check after an update that failed and caused a rollback. */
-export type UpdateGate = "version" | "control" | "gateway" | "route" | "installer"
+export type UpdateGate =
+  "version" | "control" | "gateway" | "route" | "installer"
 
 /** An update run by the updater container. */
 export interface UpdateJob {

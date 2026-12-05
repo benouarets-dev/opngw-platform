@@ -5,3 +5,7 @@ node_modules/
 coverage/
 pnpm-lock.yaml
 .pnpm-store/
+
+# registry code from @opngw/ui and shadcn/ui, kept byte-identical to the registry
+components/ui/
+components/opngw/
