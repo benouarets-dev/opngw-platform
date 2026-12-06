@@ -1,8 +1,9 @@
 import { DownloadIcon } from "lucide-react"
-import Link from "next/link"
 
 import { type Action, ActionForm } from "@/components/app/action-form"
 import { CopyValue } from "@/components/app/copy-button"
+import { ScrollLink } from "@/components/app/link"
+import { SegmentedControl } from "@/components/opngw/segmented-control"
 import {
   CheckboxField,
   TextAreaField,
@@ -17,7 +18,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getLocale, getT } from "@/lib/i18n/server"
 import type { IdpView } from "@/lib/types"
 
@@ -64,20 +64,16 @@ export async function IdpForm({
           <CardTitle>{t("sso.atIdp")}</CardTitle>
           <CardDescription>{t("sso.atIdpHint")}</CardDescription>
           <CardAction>
-            <Tabs value={active}>
-              <TabsList aria-label={t("sso.protocol")}>
-                {(["oidc", "saml"] as const).map((p) => (
-                  <TabsTrigger
-                    key={p}
-                    value={p}
-                    nativeButton={false}
-                    render={<Link href={href(p)} scroll={false} />}
-                  >
-                    {t(`sso.protocol.${p}`)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <SegmentedControl
+              aria-label={t("sso.protocol")}
+              linkAs={ScrollLink}
+              value={[active]}
+              segments={(["oidc", "saml"] as const).map((p) => ({
+                value: p,
+                label: t(`sso.protocol.${p}`),
+                href: href(p),
+              }))}
+            />
           </CardAction>
         </CardHeader>
         <CardContent>
