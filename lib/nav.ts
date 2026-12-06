@@ -64,6 +64,8 @@ export function platformNav(admin: boolean): NavItem[][] {
         icon: ServerIcon,
         children: [
           { href: "/nodes", label: "nav.nodes" },
+          // Replica sets of every bucket (ADR-0139).
+          { href: "/storage-replication", label: "nav.storageReplication" },
           { href: "/providers", label: "nav.providers" },
           { href: "/deployments", label: "nav.deployments" },
           { href: "/secrets", label: "nav.secrets" },
