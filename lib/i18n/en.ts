@@ -29,6 +29,44 @@ export const en = {
   "common.copyOnce": "Copy it now – it is shown only once.",
   "nav.nodes": "Nodes",
   "nav.providers": "Providers",
+  "nav.deployments": "Deployments",
+  "deployments.new": "Deploy nodes",
+  "deployments.hint":
+    "Gateways, edges and runners created through an infrastructure provider. Each node gets a single-use setup key and joins on its own.",
+  "deployments.deploy": "Deploy",
+  "deployments.provider": "Provider",
+  "deployments.providerHint":
+    "Where the nodes run and which role they take. Proxmox VE providers can only read their catalog so far.",
+  "deployments.placement": "Placement",
+  "deployments.placementHint":
+    "Location and size as the provider names them, the nodes' region and how many to create.",
+  "deployments.location": "Location",
+  "deployments.locationHint":
+    "Docker: local. Hetzner Cloud: e.g. fsn1 or nbg1.",
+  "deployments.size": "Size",
+  "deployments.sizeHint":
+    "Docker: small, medium or large. Hetzner Cloud: a server type such as cx22.",
+  "deployments.count": "Number of nodes (1–20)",
+  "deployments.refresh": "Refresh",
+  "deployments.empty": "No deployed nodes",
+  "deployments.emptyHint":
+    "Deploy gateways, edges or runners with one of your providers.",
+  "deployments.noProviders": "Add an infrastructure provider first.",
+  "deployments.jobs": "Nodes",
+  "deployments.progress": "Progress",
+  "deployments.drain": "Drain and remove",
+  "deployments.drainConfirm":
+    "{name} stops receiving traffic, drains for five minutes and is then deleted with its machine.",
+  "deployments.cancel": "Cancel",
+  "deployments.cancelConfirm":
+    "Creating {name} stops; anything already created is deleted.",
+  "deployments.state.requested": "Requested",
+  "deployments.state.creating": "Creating machine",
+  "deployments.state.enrolling": "Joining",
+  "deployments.state.ready": "Ready",
+  "deployments.state.draining": "Draining",
+  "deployments.state.failed": "Failed",
+  "deployments.state.cleaned": "Removed",
   "nav.secrets": "Secrets",
   "nav.settings": "Settings",
   "nav.infrastructure": "Infrastructure",

@@ -31,6 +31,44 @@ export const de: Messages = {
   "common.copyOnce": "Jetzt kopieren – wird nur einmal angezeigt.",
   "nav.nodes": "Nodes",
   "nav.providers": "Provider",
+  "nav.deployments": "Bereitstellungen",
+  "deployments.new": "Nodes bereitstellen",
+  "deployments.hint":
+    "Gateways, Edges und Runner, die über einen Infrastruktur-Provider erstellt werden. Jeder Node bekommt einen einmaligen Setup-Key und tritt selbst bei.",
+  "deployments.deploy": "Bereitstellen",
+  "deployments.provider": "Provider",
+  "deployments.providerHint":
+    "Wo die Nodes laufen und welche Rolle sie übernehmen. Proxmox-VE-Provider können bisher nur ihren Katalog lesen.",
+  "deployments.placement": "Platzierung",
+  "deployments.placementHint":
+    "Standort und Größe, wie der Provider sie nennt, die Region der Nodes und wie viele erstellt werden.",
+  "deployments.location": "Standort",
+  "deployments.locationHint":
+    "Docker: local. Hetzner Cloud: z. B. fsn1 oder nbg1.",
+  "deployments.size": "Größe",
+  "deployments.sizeHint":
+    "Docker: small, medium oder large. Hetzner Cloud: ein Servertyp wie cx22.",
+  "deployments.count": "Anzahl der Nodes (1–20)",
+  "deployments.refresh": "Aktualisieren",
+  "deployments.empty": "Keine bereitgestellten Nodes",
+  "deployments.emptyHint":
+    "Stelle Gateways, Edges oder Runner mit einem deiner Provider bereit.",
+  "deployments.noProviders": "Lege zuerst einen Infrastruktur-Provider an.",
+  "deployments.jobs": "Nodes",
+  "deployments.progress": "Fortschritt",
+  "deployments.drain": "Entleeren und entfernen",
+  "deployments.drainConfirm":
+    "{name} bekommt keinen neuen Traffic mehr, wird fünf Minuten entleert und dann mit seiner Maschine gelöscht.",
+  "deployments.cancel": "Abbrechen",
+  "deployments.cancelConfirm":
+    "Das Erstellen von {name} wird abgebrochen; bereits Erstelltes wird gelöscht.",
+  "deployments.state.requested": "Angefordert",
+  "deployments.state.creating": "Maschine wird erstellt",
+  "deployments.state.enrolling": "Tritt bei",
+  "deployments.state.ready": "Bereit",
+  "deployments.state.draining": "Wird entleert",
+  "deployments.state.failed": "Fehlgeschlagen",
+  "deployments.state.cleaned": "Entfernt",
   "nav.secrets": "Secrets",
   "nav.settings": "Einstellungen",
   "nav.infrastructure": "Infrastruktur",
