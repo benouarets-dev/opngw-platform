@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SegmentedControl } from "@/components/opngw/segmented-control"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Tooltip,
@@ -384,17 +384,17 @@ export function ProviderWizard({
             className={active === "settings" ? "flex flex-col gap-4" : "hidden"}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Tabs
-                value={mode}
-                onValueChange={(v) => selectMode(v as "guided" | "json")}
-              >
-                <TabsList aria-label={t("providers.settingsMode")}>
-                  <TabsTrigger value="guided">
-                    {t("providers.guided")}
-                  </TabsTrigger>
-                  <TabsTrigger value="json">{t("providers.json")}</TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <SegmentedControl
+                aria-label={t("providers.settingsMode")}
+                value={[mode]}
+                segments={[
+                  { value: "guided", label: t("providers.guided") },
+                  { value: "json", label: t("providers.json") },
+                ]}
+                onValueChange={([v]) => {
+                  if (v) selectMode(v as "guided" | "json")
+                }}
+              />
               {kind !== "docker" && (
                 <span className="flex items-center gap-2">
                   <Button

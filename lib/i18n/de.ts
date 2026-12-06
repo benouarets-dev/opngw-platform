@@ -12,6 +12,7 @@ export const de: Messages = {
   "orgs.new": "Neue Organisation",
   "orgs.slugHint": "Kleinbuchstaben, Ziffern und -; Teil von URLs",
   "common.saved": "Gespeichert",
+  "common.loading": "Wird geladen…",
   "common.close": "Schließen",
   "common.back": "Zurück",
   "common.next": "Weiter",
