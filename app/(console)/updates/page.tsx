@@ -41,6 +41,7 @@ import type { Release, UpdateJob, Updates } from "@/lib/types"
 import { checkNow, setAuto, setChannel, startUpdate } from "./actions"
 import { AutoSwitch } from "./auto-switch"
 import { ChannelSwitch } from "./channel-switch"
+import { ControlInstancesCard } from "./instances"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("updates.title") }
@@ -435,6 +436,7 @@ export default async function UpdatesPage() {
           </CardFooter>
         </Card>
       </div>
+      <ControlInstancesCard />
     </>
   )
 }

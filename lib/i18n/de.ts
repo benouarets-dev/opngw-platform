@@ -135,6 +135,16 @@ export const de: Messages = {
   "updates.checking": "Prüfe…",
   "updates.checkedNow": "Releases geprüft",
   "updates.checked": "Geprüft",
+  "instances.title": "Instanzen der Control Plane",
+  "instances.hint":
+    "In der letzten Minute gesehene Instanzen. Eine davon führt die Hintergrundaufgaben aus; fällt sie aus, übernimmt eine andere nach etwa 20 Sekunden.",
+  "instances.name": "Name",
+  "instances.version": "Version",
+  "instances.started": "Gestartet",
+  "instances.nodes": "Knoten",
+  "instances.jobs": "Hintergrundaufgaben",
+  "instances.runsJobs": "Führt sie aus",
+  "instances.standby": "Bereitschaft",
   "updates.githubError":
     "Die Liste der Releases konnte nicht geladen werden: {error}",
   "updates.available": "Update verfügbar",
