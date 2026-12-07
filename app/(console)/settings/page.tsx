@@ -7,6 +7,9 @@ import {
 import type { Metadata } from "next"
 
 import { ActionForm } from "@/components/app/action-form"
+import { DeviceTable, type Device } from "@/components/app/device-table"
+import { Pager } from "@/components/app/pager"
+import { AppPairing } from "@/components/auth/app-pairing"
 import { DataTable } from "@/components/app/data-table"
 import { NameCell } from "@/components/app/name-cell"
 import { PageHeader } from "@/components/opngw/page-header"
@@ -16,10 +19,14 @@ import { Badge } from "@/components/ui/badge"
 import { CardFooter } from "@/components/ui/card"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
+import { PAGE_SIZE, pageOf } from "@/lib/paging"
 
 import {
+  createPairing,
   endAllSessions,
   generateRecoveryCodes,
+  pairingStatus,
+  removeDevice,
   removePasskey,
   revokeSession,
 } from "./actions"
@@ -45,19 +52,31 @@ interface SessionInfo {
   current: boolean
 }
 
-/** The signed-in person's account: passkeys, sessions and recovery codes. */
-export default async function SettingsPage() {
-  const [t, locale, passkeys, recovery, sessions] = await Promise.all([
+/**
+ * The signed-in person's account: passkeys, sessions, the phones connected through the opngw app
+ * or Authenticator (`?devices=` pages them) and recovery codes.
+ */
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ devices?: string }>
+}) {
+  const devicePage = pageOf((await searchParams).devices)
+  const [t, locale, passkeys, recovery, sessions, devices] = await Promise.all([
     getT(),
     getLocale(),
     load<PasskeyInfo[]>("/me/passkeys"),
     load<{ remaining: number }>("/me/recovery-codes"),
     load<SessionInfo[]>("/account/sessions"),
+    load<{ devices: Device[]; total: number }>(
+      `/me/app-devices?page=${devicePage}&per_page=${PAGE_SIZE}`
+    ),
   ])
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const sections = [
     { id: "passkeys", label: t("settings.passkeys") },
     { id: "sessions", label: t("sessions.title") },
+    { id: "devices", label: t("pairing.title") },
     { id: "recovery", label: t("recovery.title") },
   ]
 
@@ -191,6 +210,35 @@ export default async function SettingsPage() {
             }))}
             empty={t("sessions.empty")}
             emptyIcon={MonitorSmartphoneIcon}
+          />
+        </SectionCard>
+        <SectionCard
+          id="devices"
+          flush
+          title={t("pairing.title")}
+          description={t("pairing.hint")}
+          action={
+            <div className="flex flex-wrap gap-2">
+              <AppPairing
+                client="app"
+                create={createPairing}
+                status={pairingStatus}
+              />
+              <AppPairing
+                client="authenticator"
+                create={createPairing}
+                status={pairingStatus}
+              />
+            </div>
+          }
+        >
+          <DeviceTable
+            id="devices"
+            devices={devices.devices}
+            remove={removeDevice}
+            footer={
+              <Pager page={devicePage} total={devices.total} name="devices" />
+            }
           />
         </SectionCard>
         <div id="recovery" className="scroll-mt-20">

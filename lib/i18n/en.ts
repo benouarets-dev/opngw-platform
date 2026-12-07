@@ -912,6 +912,43 @@ export const en = {
   "orgDelete.kind.registryRepositories": "Registry repositories",
   "orgDelete.kind.githubInstallations": "GitHub installations",
   "orgDelete.kind.domains": "Domains",
+  "pairing.appName": "opngw app",
+  "pairing.authenticatorName": "Authenticator",
+  "pairing.connectApp": "Connect the opngw app",
+  "pairing.connectAuthenticator": "Connect Authenticator",
+  "pairing.dialogTitle": "Connect {app}",
+  "pairing.dialogBody":
+    "Scan this code with your phone's camera or in {app}. The app connects to this console without entering an address.",
+  "pairing.validFor": "Valid for 5 minutes, once.",
+  "pairing.newCode": "New code",
+  "pairing.confirmHint": "Confirm in {app}: pick this number.",
+  "pairing.numberLabel": "Number to pick in the app",
+  "pairing.connected": "{app} is connected.",
+  "pairing.rejected":
+    "The pairing was rejected in the app. Make a new code to try again.",
+  "pairing.expired": "The pairing expired. Make a new code to try again.",
+  "pairing.deviceName": "Device",
+  "pairing.kind": "App",
+  "pairing.status": "Status",
+  "pairing.statusActive": "active",
+  "pairing.statusPending": "pending",
+  "pairing.pairedAt": "Connected",
+  "pairing.push": "Notifications",
+  "pairing.noDevices": "No phone is connected yet.",
+  "pairing.remove": "Remove",
+  "pairing.removeConfirm": "Remove {name}? The app on it is signed out.",
+  "pairing.title": "Mobile apps",
+  "pairing.hint":
+    "Phones connected through the opngw app or Authenticator. They approve your sign-ins.",
+  "pairing.lastUsed": "Last used",
+  "pairing.never": "never",
+  "pairing.yes": "yes",
+  "pairing.no": "no",
+  "pairing.lookupTitle": "Connected devices of a person",
+  "pairing.lookupHint":
+    "The phones an account connected through the opngw app or Authenticator (read-only).",
+  "pairing.lookup": "Show devices",
+  "pairing.lookupUnknown": "No account has this e-mail address.",
 } as const
 
 export type MessageKey = keyof typeof en
