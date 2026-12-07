@@ -963,7 +963,7 @@ export const en = {
   "pairing.no": "no",
   "pairing.lookupTitle": "Connected devices of a person",
   "pairing.lookupHint":
-    "The phones an account connected through the opngw app or Authenticator (read-only).",
+    "The phones an account connected through the opngw app or Authenticator. Remove a lost phone so the person can connect a new one; your own devices are removed in your settings.",
   "pairing.lookup": "Show devices",
   "pairing.lookupUnknown": "No account has this e-mail address.",
 } as const

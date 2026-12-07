@@ -981,7 +981,7 @@ export const de: Messages = {
   "pairing.no": "nein",
   "pairing.lookupTitle": "Verbundene Geräte einer Person",
   "pairing.lookupHint":
-    "Die Telefone, die ein Konto über die opngw-App oder Authenticator verbunden hat (nur lesen).",
+    "Die Telefone, die ein Konto über die opngw-App oder Authenticator verbunden hat. Entfernen Sie ein verlorenes Telefon, damit die Person ein neues verbinden kann; Ihre eigenen Geräte entfernen Sie in Ihren Einstellungen.",
   "pairing.lookup": "Geräte anzeigen",
   "pairing.lookupUnknown": "Kein Konto hat diese E-Mail-Adresse.",
 }

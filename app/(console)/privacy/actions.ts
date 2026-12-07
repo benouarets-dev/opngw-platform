@@ -1,5 +1,7 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
+
 import { control, errorMessage } from "@/lib/control"
 import type { FormState } from "@/lib/types"
 
@@ -44,5 +46,26 @@ export async function eraseAccount(
   } catch (error) {
     return { error: errorMessage(error) }
   }
+  return { ok: true }
+}
+
+/**
+ * Removes another person's device (a lost phone): its app session ends (audited as
+ * `app.device.remove`). The control plane refuses an administrator's own devices.
+ */
+export async function removeUserDevice(
+  address: string,
+  id: string,
+  _state: FormState
+): Promise<FormState> {
+  try {
+    await control(
+      `/platform/users/${encodeURIComponent(address)}/app-devices/${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    )
+  } catch (error) {
+    return { error: errorMessage(error) }
+  }
+  revalidatePath("/privacy")
   return { ok: true }
 }

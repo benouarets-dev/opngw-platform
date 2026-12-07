@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/opngw/page-header"
 import { getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"
 
-import { eraseAccount, exportAccount } from "./actions"
+import { eraseAccount, exportAccount, removeUserDevice } from "./actions"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("privacy.title") }
@@ -21,14 +21,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Requests of people about their accounts (GDPR Art. 15 and 17), both recorded in the audit log,
- * and a person's connected phones (read-only; `?devices=<e-mail>&page=`).
+ * and a person's connected phones (`?devices=<e-mail>&page=`): another person's lost phone can be
+ * removed here, one's own only in the settings.
  */
 export default async function PrivacyPage({
   searchParams,
 }: {
   searchParams: Promise<{ devices?: string; page?: string }>
 }) {
-  await requirePlatformAdmin()
+  const me = await requirePlatformAdmin()
   const [t, query] = await Promise.all([getT(), searchParams])
   const email = query.devices?.trim() ?? ""
   const page = pageOf(query.page)
@@ -112,6 +113,12 @@ export default async function PrivacyPage({
           <DeviceTable
             id="user-devices"
             devices={devices.devices}
+            remove={
+              // Own devices only in the settings: a stolen admin session cannot drop its approval.
+              email.toLowerCase() === me.user.email.toLowerCase()
+                ? undefined
+                : removeUserDevice.bind(null, email)
+            }
             footer={
               <Pager
                 page={page}
