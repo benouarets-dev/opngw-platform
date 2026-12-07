@@ -7,6 +7,7 @@ export const ROLES: Record<Node["role"], MessageKey> = {
   runner: "nodes.roleRunner",
   storage: "nodes.roleStorage",
   database: "nodes.roleDatabase",
+  builder: "nodes.roleBuilder",
 }
 
 /** Node names and regions. */

@@ -273,6 +273,7 @@ export const de: Messages = {
   "nodes.roleRunner": "Runner",
   "nodes.roleStorage": "Storage",
   "nodes.roleDatabase": "Datenbank",
+  "nodes.roleBuilder": "Build-Knoten",
   "nodes.lastSeen": "Zuletzt gesehen",
   "nodes.version": "Version",
   "nodes.status": "Status",

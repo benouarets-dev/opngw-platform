@@ -183,7 +183,7 @@ export type NodeSyncStatus =
 export interface Node {
   id: string
   name: string
-  role: "gateway" | "edge" | "runner" | "storage" | "database"
+  role: "gateway" | "edge" | "runner" | "storage" | "database" | "builder"
   created_at: string
   last_seen_at: string | null
   software_version: string | null
@@ -203,7 +203,7 @@ export interface Node {
 export interface SetupKey {
   id: string
   name: string
-  role: "gateway" | "edge" | "runner" | "storage" | "database"
+  role: "gateway" | "edge" | "runner" | "storage" | "database" | "builder"
   region: string | null
   expires_at: string
   max_uses: number

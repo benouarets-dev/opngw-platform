@@ -269,6 +269,7 @@ export const en = {
   "nodes.roleRunner": "Runner",
   "nodes.roleStorage": "Storage",
   "nodes.roleDatabase": "Database",
+  "nodes.roleBuilder": "Builder",
   "nodes.lastSeen": "Last seen",
   "nodes.version": "Version",
   "nodes.status": "Status",
