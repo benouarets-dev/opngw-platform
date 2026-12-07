@@ -906,13 +906,6 @@ export const en = {
     "The organization, its tenants, members, invitations and API tokens are removed for good. The audit log keeps the deletion.",
   "orgDelete.blockers": "The organization still holds:",
   "orgDelete.empty": "The organization holds no resources.",
-  "orgDelete.blockersUnknown":
-    "What the organization still holds could not be read. If it holds resources, deleting needs the cascade below.",
-  "orgDelete.cascade": "Also delete all resources (cascade)",
-  "orgDelete.cascadeHint":
-    "Stops all workloads, then deletes applications, databases, buckets, DNS records, registry repositories and domains.",
-  "orgDelete.type": "Type {slug} to confirm",
-  "orgDelete.submit": "Delete organization",
   "orgDelete.deleting": "Deleting…",
   "orgDelete.kind.applications": "Applications",
   "orgDelete.kind.postgres": "PostgreSQL databases",
@@ -982,6 +975,58 @@ export const en = {
     "The phones an account connected through the opngw app or Authenticator. Remove a lost phone so the person can connect a new one; your own devices are removed in your settings.",
   "pairing.lookup": "Show devices",
   "pairing.lookupUnknown": "No account has this e-mail address.",
+  "nav.deletions": "Scheduled deletions",
+  "deletions.title": "Scheduled deletions",
+  "deletions.hint":
+    "Tenants and organizations that are deleted on a date. Until then their data is kept; a suspended tenant serves no traffic, runs no workloads and blocks changes. Cancelling ends the suspension.",
+  "deletions.empty": "No deletions scheduled.",
+  "deletions.emptyHint": "Schedule one from an organization's page.",
+  "deletions.target": "What",
+  "deletions.kindTenant": "Tenant",
+  "deletions.kindOrganization": "Organization",
+  "deletions.runAt": "Runs on",
+  "deletions.timeLeft": "Time left",
+  "deletions.suspended": "Suspended",
+  "deletions.state": "State",
+  "deletions.yes": "Yes",
+  "deletions.no": "No",
+  "deletions.column": "Deletion",
+  "deletions.blockersUnknown":
+    "What the organization still holds could not be read. Everything it holds is deleted with it.",
+  "deletions.onDate": "On a date",
+  "deletions.now": "Now",
+  "deletions.at": "Delete on",
+  "deletions.atHint":
+    "In your local time, at least an hour from now. The owners are e-mailed now and 24 hours before.",
+  "deletions.suspend": "Suspend until then",
+  "deletions.suspendHint":
+    "No traffic, no running workloads and no changes until the date. The data is kept, and cancelling ends the suspension.",
+  "deletions.schedule": "Schedule deletion",
+  "deletions.scheduling": "Scheduling…",
+  "deletions.type": "Type {name} to confirm",
+  "deletions.nowHint":
+    "Deleting now also needs a confirmation in the opngw app: after you submit, approve the number shown here on your phone.",
+  "deletions.approveHint":
+    "Open the opngw app on your phone and approve the request with this number. Then confirm here.",
+  "deletions.numberLabel": "Number to approve in the app",
+  "deletions.expiresIn": "The request expires in",
+  "deletions.notApproved":
+    "The app had not approved the request yet, so a new one was sent.",
+  "deletions.deleteNow": "Delete now",
+  "deletions.approved": "I approved it",
+  "deletions.scheduled": "Scheduled for deletion",
+  "deletions.running": "Deleting",
+  "deletions.runsOn": "Runs on {date}",
+  "deletions.in": "in",
+  "deletions.suspendedYes": "Suspended until then",
+  "deletions.suspendedNo": "Not suspended",
+  "deletions.cancel": "Cancel deletion",
+  "deletions.cancelConfirm":
+    "The deletion of {name} is cancelled and its suspension ends.",
+  "deletions.tenantTitle": "Delete the tenant {name}",
+  "deletions.tenantDescription":
+    "The tenant with its applications, databases, buckets, domains and tokens is removed for good. The audit log keeps the deletion.",
+  "deletions.deleteEllipsis": "Delete…",
 } as const
 
 export type MessageKey = keyof typeof en

@@ -921,13 +921,6 @@ export const de: Messages = {
     "Die Organisation, ihre Tenants, Mitglieder, Einladungen und API-Tokens werden endgültig entfernt. Das Audit-Log behält die Löschung.",
   "orgDelete.blockers": "Die Organisation enthält noch:",
   "orgDelete.empty": "Die Organisation enthält keine Ressourcen.",
-  "orgDelete.blockersUnknown":
-    "Was die Organisation noch enthält, ließ sich nicht lesen. Enthält sie Ressourcen, braucht das Löschen die Kaskade unten.",
-  "orgDelete.cascade": "Auch alle Ressourcen löschen (Kaskade)",
-  "orgDelete.cascadeHint":
-    "Stoppt alle Workloads und löscht dann Anwendungen, Datenbanken, Buckets, DNS-Einträge, Registry-Repositories und Domains.",
-  "orgDelete.type": "Zur Bestätigung {slug} eingeben",
-  "orgDelete.submit": "Organisation löschen",
   "orgDelete.deleting": "Wird gelöscht…",
   "orgDelete.kind.applications": "Anwendungen",
   "orgDelete.kind.postgres": "PostgreSQL-Datenbanken",
@@ -1000,4 +993,56 @@ export const de: Messages = {
     "Die Telefone, die ein Konto über die opngw-App oder Authenticator verbunden hat. Entfernen Sie ein verlorenes Telefon, damit die Person ein neues verbinden kann; Ihre eigenen Geräte entfernen Sie in Ihren Einstellungen.",
   "pairing.lookup": "Geräte anzeigen",
   "pairing.lookupUnknown": "Kein Konto hat diese E-Mail-Adresse.",
+  "nav.deletions": "Geplante Löschungen",
+  "deletions.title": "Geplante Löschungen",
+  "deletions.hint":
+    "Tenants und Organisationen, die zu einem Termin gelöscht werden. Bis dahin bleiben ihre Daten erhalten; ein gesperrter Tenant liefert keinen Traffic aus, führt keine Workloads aus und lässt keine Änderungen zu. Ein Abbruch hebt die Sperre auf.",
+  "deletions.empty": "Keine Löschungen geplant.",
+  "deletions.emptyHint": "Planen Sie eine auf der Seite einer Organisation.",
+  "deletions.target": "Was",
+  "deletions.kindTenant": "Tenant",
+  "deletions.kindOrganization": "Organisation",
+  "deletions.runAt": "Termin",
+  "deletions.timeLeft": "Verbleibend",
+  "deletions.suspended": "Gesperrt",
+  "deletions.state": "Status",
+  "deletions.yes": "Ja",
+  "deletions.no": "Nein",
+  "deletions.column": "Löschung",
+  "deletions.blockersUnknown":
+    "Was die Organisation noch enthält, konnte nicht gelesen werden. Alles darin wird mitgelöscht.",
+  "deletions.onDate": "Zu einem Termin",
+  "deletions.now": "Sofort",
+  "deletions.at": "Löschen am",
+  "deletions.atHint":
+    "In Ihrer Ortszeit, mindestens eine Stunde ab jetzt. Die Inhaber erhalten jetzt und 24 Stunden vorher eine E-Mail.",
+  "deletions.suspend": "Bis dahin sperren",
+  "deletions.suspendHint":
+    "Bis zum Termin kein Traffic, keine laufenden Workloads und keine Änderungen. Die Daten bleiben erhalten, ein Abbruch hebt die Sperre auf.",
+  "deletions.schedule": "Löschung planen",
+  "deletions.scheduling": "Wird geplant…",
+  "deletions.type": "Geben Sie {name} zur Bestätigung ein",
+  "deletions.nowHint":
+    "Sofortiges Löschen braucht zusätzlich eine Bestätigung in der opngw-App: Bestätigen Sie nach dem Absenden die hier angezeigte Zahl auf Ihrem Telefon.",
+  "deletions.approveHint":
+    "Öffnen Sie die opngw-App auf Ihrem Telefon und bestätigen Sie die Anfrage mit dieser Zahl. Bestätigen Sie danach hier.",
+  "deletions.numberLabel": "Zahl zur Bestätigung in der App",
+  "deletions.expiresIn": "Die Anfrage läuft ab in",
+  "deletions.notApproved":
+    "Die App hatte die Anfrage noch nicht bestätigt, daher wurde eine neue gesendet.",
+  "deletions.deleteNow": "Sofort löschen",
+  "deletions.approved": "Ich habe bestätigt",
+  "deletions.scheduled": "Zur Löschung geplant",
+  "deletions.running": "Wird gelöscht",
+  "deletions.runsOn": "Am {date}",
+  "deletions.in": "in",
+  "deletions.suspendedYes": "Bis dahin gesperrt",
+  "deletions.suspendedNo": "Nicht gesperrt",
+  "deletions.cancel": "Löschung abbrechen",
+  "deletions.cancelConfirm":
+    "Die Löschung von {name} wird abgebrochen und die Sperre aufgehoben.",
+  "deletions.tenantTitle": "Tenant {name} löschen",
+  "deletions.tenantDescription":
+    "Der Tenant wird mit seinen Anwendungen, Datenbanken, Buckets, Domains und Tokens endgültig entfernt. Das Audit-Log behält die Löschung.",
+  "deletions.deleteEllipsis": "Löschen…",
 }

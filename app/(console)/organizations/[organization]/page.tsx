@@ -1,11 +1,16 @@
-import { Building2Icon, PlusIcon } from "lucide-react"
+import { Building2Icon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { ActionForm } from "@/components/app/action-form"
 import { DataTable } from "@/components/app/data-table"
-import { DeleteOrganization } from "@/components/organizations/delete-organization"
+import { DeleteDialog } from "@/components/deletions/delete-dialog"
+import {
+  CancelDeletion,
+  DeletionBadge,
+  DeletionDetails,
+} from "@/components/deletions/scheduled"
 import { SectionCard } from "@/components/app/section-card"
 import { DangerZone } from "@/components/opngw/danger-zone"
 import { PageHeader } from "@/components/opngw/page-header"
@@ -16,13 +21,14 @@ import { getLocale, getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"
 import type {
   DeletionBlocker,
+  DeletionPreview,
   Organization,
   OrganizationDeletion,
   ReservedDomains,
   Tenant,
 } from "@/lib/types"
 
-import { deleteOrganization } from "../../actions"
+import { deleteNow, scheduleDeletion } from "../../deletions/actions"
 import { setPlatformOrganization } from "../../reserved-domains/actions"
 import { ViolationsTable } from "../../reserved-domains/violations"
 
@@ -61,10 +67,21 @@ export default async function OrganizationPage({
     ])
   const organization = organizations.find((o) => o.id === id)
   if (!organization) notFound()
-  const [tenants, blockers] = await Promise.all([
+  const [tenants, blockers, preview] = await Promise.all([
     load<Tenant[]>(`/organizations/${id}/tenants`),
     deletionBlockers(id),
+    load<DeletionPreview>(`/platform/deletions/preview?organization_id=${id}`),
   ])
+  // What deleting each tenant means, and whether a deletion covers it already.
+  const previews = await Promise.all(
+    tenants.map((tenant) =>
+      load<DeletionPreview>(
+        `/platform/deletions/preview?tenant_id=${tenant.id}`
+      )
+    )
+  )
+  const orgDeletion =
+    preview.scheduled?.kind === "organization" ? preview.scheduled : null
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const mark = reserved.platform_organizations.find(
     (p) => p.organization_id === id
@@ -135,25 +152,56 @@ export default async function OrganizationPage({
             { id: "name", header: t("common.name") },
             { id: "slug", header: t("orgs.slug") },
             { id: "created", header: t("orgs.created") },
+            { id: "deletion", header: t("deletions.column"), align: "right" },
           ]}
           empty={t("orgs.noTenants")}
-          rows={tenants.map((tenant) => ({
-            id: tenant.id,
-            cells: {
-              name: (
-                <span className="flex items-center gap-2 font-medium">
-                  <Building2Icon className="size-4 text-muted-foreground" />
-                  {tenant.name}
-                </span>
-              ),
-              slug: (
-                <code className="font-mono text-xs text-muted-foreground">
-                  {tenant.slug}
-                </code>
-              ),
-              created: date.format(new Date(tenant.created_at)),
-            },
-          }))}
+          rows={tenants.map((tenant, i) => {
+            const scheduled = previews[i].scheduled
+            return {
+              id: tenant.id,
+              cells: {
+                name: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <Building2Icon className="size-4 text-muted-foreground" />
+                    {tenant.name}
+                  </span>
+                ),
+                slug: (
+                  <code className="font-mono text-xs text-muted-foreground">
+                    {tenant.slug}
+                  </code>
+                ),
+                created: date.format(new Date(tenant.created_at)),
+                deletion: scheduled ? (
+                  <span className="flex flex-wrap items-center justify-end gap-2">
+                    <DeletionBadge t={t} view={scheduled} />
+                    {scheduled.kind === "tenant" && (
+                      <CancelDeletion t={t} view={scheduled} size="sm" />
+                    )}
+                  </span>
+                ) : (
+                  <span className="flex justify-end">
+                    <DeleteDialog
+                      id={`delete-tenant-${tenant.id}`}
+                      title={t("deletions.tenantTitle", { name: tenant.name })}
+                      description={t("deletions.tenantDescription")}
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <Trash2Icon data-icon="inline-start" />
+                          {t("deletions.deleteEllipsis")}
+                        </Button>
+                      }
+                      preview={previews[i]}
+                      schedule={scheduleDeletion.bind(null, {
+                        tenant_id: tenant.id,
+                      })}
+                      now={deleteNow.bind(null, { tenant_id: tenant.id })}
+                    />
+                  </span>
+                ),
+              },
+            }
+          })}
         />
       </SectionCard>
       {violations.length > 0 && (
@@ -173,18 +221,37 @@ export default async function OrganizationPage({
         id="danger"
         title={t("orgDelete.dangerZone")}
         rows={[
-          {
-            title: t("orgDelete.action"),
-            description: t("orgDelete.rowHint"),
-            action: (
-              <DeleteOrganization
-                slug={organization.slug}
-                name={organization.name}
-                blockers={blockers}
-                action={deleteOrganization.bind(null, id)}
-              />
-            ),
-          },
+          orgDeletion
+            ? {
+                title: <DeletionBadge t={t} view={orgDeletion} />,
+                description: (
+                  <DeletionDetails t={t} locale={locale} view={orgDeletion} />
+                ),
+                action: <CancelDeletion t={t} view={orgDeletion} />,
+              }
+            : {
+                title: t("orgDelete.action"),
+                description: t("orgDelete.rowHint"),
+                action: (
+                  <DeleteDialog
+                    id={`delete-org-${id}`}
+                    title={t("orgDelete.title", { name: organization.name })}
+                    description={t("orgDelete.description")}
+                    trigger={
+                      <Button variant="destructive">
+                        <Trash2Icon data-icon="inline-start" />
+                        {t("orgDelete.action")}
+                      </Button>
+                    }
+                    preview={preview}
+                    blockers={blockers}
+                    schedule={scheduleDeletion.bind(null, {
+                      organization_id: id,
+                    })}
+                    now={deleteNow.bind(null, { organization_id: id })}
+                  />
+                ),
+              },
         ]}
       />
     </>

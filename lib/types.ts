@@ -35,6 +35,50 @@ export interface OrganizationDeletion {
   blockers: DeletionBlocker[]
 }
 
+/** A scheduled or running deletion of a tenant or a whole organization (ADR-0164 addendum). */
+export interface DeletionView {
+  id: string
+  kind: "tenant" | "organization"
+  organization_id: string
+  organization_name: string | null
+  tenant_id: string | null
+  tenant_name: string | null
+  /** When it runs (RFC 3339). */
+  run_at: string
+  /** Seconds until then as the server saw it (0 when due or running). */
+  seconds_left: number
+  /** The tenant (or the organization's tenants) is suspended until then. */
+  suspend: boolean
+  state: "scheduled" | "running"
+  created_by: string | null
+  created_at: string
+}
+
+/** `GET /platform/deletions/preview`: what deleting a tenant or an organization means. */
+export interface DeletionPreview {
+  kind: "tenant" | "organization"
+  /** The name to type for an immediate deletion: the tenant's name or the organization's slug. */
+  confirm: string
+  organization_id: string
+  organization_name: string
+  tenant_name: string | null
+  /** Tenants that go with it. */
+  tenants: number
+  /** The organization's last tenant: the organization stays, without tenants. */
+  last_tenant: boolean
+  /** What happens to the organization, in words. */
+  organization_after: string
+  /** A deletion that covers it already. */
+  scheduled: DeletionView | null
+}
+
+/** The app confirmation an immediate deletion waits for (428 `mfa_confirmation_required`). */
+export interface StepUp {
+  challenge: string
+  number: number
+  expires_at: string
+}
+
 /** An organization that may use reserved domains (ADR-0113). */
 export interface PlatformOrganization {
   organization_id: string

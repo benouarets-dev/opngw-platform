@@ -1,6 +1,7 @@
 import {
   ArrowUpCircleIcon,
   Building2Icon,
+  CalendarClockIcon,
   CreditCardIcon,
   FileSearchIcon,
   GitBranchIcon,
@@ -49,6 +50,12 @@ export function platformNav(admin: boolean): NavItem[][] {
         label: "nav.organizations",
         icon: Building2Icon,
         match: ["/organizations"],
+      },
+      // Tenants and organizations deleted on a date (ADR-0164 addendum).
+      {
+        href: "/deletions",
+        label: "nav.deletions",
+        icon: CalendarClockIcon,
       },
       // The installation's own domains (ADR-0113).
       {
