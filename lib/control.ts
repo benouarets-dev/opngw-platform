@@ -27,7 +27,9 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
-    message: string
+    message: string,
+    /** Machine-readable details of the error, e.g. the blockers of `organization_not_empty`. */
+    readonly diagnostics?: Record<string, unknown>
   ) {
     super(message)
   }
@@ -66,7 +68,10 @@ async function parse<T>(response: Response): Promise<T> {
     throw new ApiError(
       response.status,
       data?.error ?? "error",
-      data?.message ?? response.statusText
+      data?.message ?? response.statusText,
+      data?.diagnostics && typeof data.diagnostics === "object"
+        ? data.diagnostics
+        : undefined
     )
   }
   return data as T

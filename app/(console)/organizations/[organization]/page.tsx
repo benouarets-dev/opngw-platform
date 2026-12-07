@@ -5,17 +5,40 @@ import { notFound } from "next/navigation"
 
 import { ActionForm } from "@/components/app/action-form"
 import { DataTable } from "@/components/app/data-table"
+import { DeleteOrganization } from "@/components/organizations/delete-organization"
 import { SectionCard } from "@/components/app/section-card"
+import { DangerZone } from "@/components/opngw/danger-zone"
 import { PageHeader } from "@/components/opngw/page-header"
 import { StatusBadge } from "@/components/opngw/status-badge"
 import { Button } from "@/components/ui/button"
 import { load } from "@/lib/control"
 import { getLocale, getT } from "@/lib/i18n/server"
 import { requirePlatformAdmin } from "@/lib/session"
-import type { Organization, ReservedDomains, Tenant } from "@/lib/types"
+import type {
+  DeletionBlocker,
+  Organization,
+  OrganizationDeletion,
+  ReservedDomains,
+  Tenant,
+} from "@/lib/types"
 
+import { deleteOrganization } from "../../actions"
 import { setPlatformOrganization } from "../../reserved-domains/actions"
 import { ViolationsTable } from "../../reserved-domains/violations"
+
+/** What an organization still holds, or null when it cannot be read (older API). */
+async function deletionBlockers(
+  org: string
+): Promise<DeletionBlocker[] | null> {
+  try {
+    const deletion = await load<OrganizationDeletion>(
+      `/organizations/${encodeURIComponent(org)}/deletion`
+    )
+    return deletion.blockers
+  } catch {
+    return null
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("nav.organizations") }
@@ -38,7 +61,10 @@ export default async function OrganizationPage({
     ])
   const organization = organizations.find((o) => o.id === id)
   if (!organization) notFound()
-  const tenants = await load<Tenant[]>(`/organizations/${id}/tenants`)
+  const [tenants, blockers] = await Promise.all([
+    load<Tenant[]>(`/organizations/${id}/tenants`),
+    deletionBlockers(id),
+  ])
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
   const mark = reserved.platform_organizations.find(
     (p) => p.organization_id === id
@@ -143,6 +169,24 @@ export default async function OrganizationPage({
           />
         </SectionCard>
       )}
+      <DangerZone
+        id="danger"
+        title={t("orgDelete.dangerZone")}
+        rows={[
+          {
+            title: t("orgDelete.action"),
+            description: t("orgDelete.rowHint"),
+            action: (
+              <DeleteOrganization
+                slug={organization.slug}
+                name={organization.name}
+                blockers={blockers}
+                action={deleteOrganization.bind(null, id)}
+              />
+            ),
+          },
+        ]}
+      />
     </>
   )
 }
