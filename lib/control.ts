@@ -1,6 +1,6 @@
 import "server-only"
 
-import { cookies } from "next/headers"
+import { cookies, headers as requestHeaders } from "next/headers"
 import { redirect } from "next/navigation"
 
 // Server-side client of the opngw management API. Only the console server talks to opngw-control;
@@ -38,6 +38,8 @@ export class ApiError extends Error {
 interface Options {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
   body?: unknown
+  /** Forward the browser's `User-Agent` and `X-Forwarded-For` (sign-ins: the app shows them). */
+  client?: boolean
 }
 
 function apiUrl(path: string): string {
@@ -53,6 +55,13 @@ async function request(path: string, options: Options): Promise<Response> {
   }
   if (session) headers.cookie = `${SESSION_COOKIE}=${session}`
   if (options.body !== undefined) headers["content-type"] = "application/json"
+  if (options.client) {
+    const incoming = await requestHeaders()
+    for (const name of ["user-agent", "x-forwarded-for"]) {
+      const value = incoming.get(name)
+      if (value) headers[name] = value
+    }
+  }
   return fetch(apiUrl(path), {
     method: options.method ?? "GET",
     headers,
@@ -98,8 +107,15 @@ export async function load<T>(path: string): Promise<T> {
     return await control<T>(path)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect("/login")
+    if (error instanceof ApiError && error.code === "mfa_required")
+      redirect("/mfa")
     throw error
   }
+}
+
+/** Answer of a sign-in: `mfa` is set while the session waits for the app (opngw ADR-0163 §5). */
+export interface SignedIn {
+  mfa?: "challenge" | "enroll"
 }
 
 /** Calls an endpoint that starts a session and relays its cookie to the browser (Server Actions only). */
@@ -107,7 +123,7 @@ export async function controlSignIn<T>(
   path: string,
   body: unknown
 ): Promise<T> {
-  const response = await request(path, { method: "POST", body })
+  const response = await request(path, { method: "POST", body, client: true })
   const data = await parse<T>(response)
   const header = response.headers
     .getSetCookie()
