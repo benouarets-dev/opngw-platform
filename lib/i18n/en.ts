@@ -1011,7 +1011,11 @@ export const en = {
   "deletions.numberLabel": "Number to approve in the app",
   "deletions.expiresIn": "The request expires in",
   "deletions.notApproved":
-    "The app had not approved the request yet, so a new one was sent.",
+    "The app has not approved the request yet. Approve it there, then confirm here again.",
+  "deletions.mfaDenied":
+    "The request was denied in the opngw app. Nothing was deleted; submit again for a new number.",
+  "deletions.mfaExpired":
+    "The request in the opngw app expired. Nothing was deleted; submit again for a new number.",
   "deletions.deleteNow": "Delete now",
   "deletions.approved": "I approved it",
   "deletions.scheduled": "Scheduled for deletion",
@@ -1027,6 +1031,48 @@ export const en = {
   "deletions.tenantDescription":
     "The tenant with its applications, databases, buckets, domains and tokens is removed for good. The audit log keeps the deletion.",
   "deletions.deleteEllipsis": "Delete…",
+  "cliLogins.title": "Command line logins",
+  "cliLogins.hint":
+    "Where opngw login --platform is signed in as you. A login ends after an hour without use and eight hours after it began.",
+  "cliLogins.device": "Device",
+  "cliLogins.address": "Address",
+  "cliLogins.unnamed": "Unnamed device",
+  "cliLogins.revoke": "Revoke",
+  "cliLogins.revokeConfirm":
+    "Revoke the command line login on {host}? The tool there has to log in again.",
+  "cliLogins.empty": "No command line logins.",
+  "device.title": "Approve a command line login",
+  "device.hint":
+    "Type the code that opngw login --platform shows in your terminal.",
+  "device.enter": "Code",
+  "device.lookup": "Continue",
+  "device.unknown":
+    "This code is unknown, expired or already used. Start opngw login --platform again.",
+  "device.approved":
+    "Approved. The command line tool is signed in to the platform.",
+  "device.denied": "Denied. The command line tool was not signed in.",
+  "device.code": "Code",
+  "device.client": "Client",
+  "device.host": "Device",
+  "device.address": "Address",
+  "device.requested": "Requested",
+  "device.expires": "Code expires",
+  "device.unnamed": "Unnamed device",
+  "device.warning":
+    "Approve only if you started opngw login --platform on this device yourself, just now. The tool then acts as you on the whole platform for up to eight hours.",
+  "device.approve": "Approve",
+  "device.deny": "Deny",
+  "device.approveHint":
+    "Open the opngw app on your phone and approve the request with this number. Then confirm here.",
+  "device.numberLabel": "Number to approve in the app",
+  "device.expiresIn": "The request expires in",
+  "device.notApproved":
+    "The app has not approved the request yet. Approve it there, then confirm here again.",
+  "device.approvedInApp": "I approved it",
+  "device.mfaDenied":
+    "The request was denied in the opngw app. The command line tool was not signed in.",
+  "device.mfaExpired":
+    "The request in the opngw app expired. Approve again for a new number.",
 } as const
 
 export type MessageKey = keyof typeof en

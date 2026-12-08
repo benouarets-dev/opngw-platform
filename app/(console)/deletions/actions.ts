@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { ApiError, control, errorMessage } from "@/lib/control"
+import { getT } from "@/lib/i18n/server"
 import type { FormState, StepUp } from "@/lib/types"
 
 // Deleting tenants and organizations from the platform console, now or on a date
@@ -42,7 +43,7 @@ export interface DeleteNowState {
   error?: string
   /** The number to approve in the opngw app; the next request sends its challenge. */
   stepUp?: StepUp
-  /** The request named an approval the app had not given (yet): a new number was sent. */
+  /** The request named an approval the app has not given yet: the same number is still open. */
   notApproved?: boolean
 }
 
@@ -76,6 +77,13 @@ export async function deleteNow(
         stepUp: error.diagnostics.step_up as StepUp,
         notApproved: challenge !== "",
       }
+    }
+    // Denied or expired in the app: start over without the old number.
+    if (error instanceof ApiError && error.code === "mfa_denied") {
+      return { error: (await getT())("deletions.mfaDenied") }
+    }
+    if (error instanceof ApiError && error.code === "mfa_expired") {
+      return { error: (await getT())("deletions.mfaExpired") }
     }
     return { error: errorMessage(error) }
   }

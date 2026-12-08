@@ -2,6 +2,7 @@ import {
   BanIcon,
   KeyRoundIcon,
   MonitorSmartphoneIcon,
+  TerminalIcon,
   Trash2Icon,
 } from "lucide-react"
 import type { Metadata } from "next"
@@ -28,6 +29,7 @@ import {
   pairingStatus,
   removeDevice,
   removePasskey,
+  revokeCliLogin,
   revokeSession,
 } from "./actions"
 import { AddPasskey } from "./add-passkey"
@@ -52,8 +54,20 @@ interface SessionInfo {
   current: boolean
 }
 
+/** An active platform login of the command line tool (ADR-0089 addendum). */
+interface CliLoginInfo {
+  id: string
+  client: string
+  host: string | null
+  ip: string | null
+  created_at: string
+  last_used_at: string | null
+  expires_at: string
+  max_expires_at: string
+}
+
 /**
- * The signed-in person's account: passkeys, sessions, the phones connected through the opngw app
+ * The signed-in person's account: passkeys, sessions, platform logins of the command line tool, the phones connected through the opngw app
  * or Authenticator (`?devices=` pages them) and recovery codes.
  */
 export default async function SettingsPage({
@@ -62,20 +76,27 @@ export default async function SettingsPage({
   searchParams: Promise<{ devices?: string }>
 }) {
   const devicePage = pageOf((await searchParams).devices)
-  const [t, locale, passkeys, recovery, sessions, devices] = await Promise.all([
-    getT(),
-    getLocale(),
-    load<PasskeyInfo[]>("/me/passkeys"),
-    load<{ remaining: number }>("/me/recovery-codes"),
-    load<SessionInfo[]>("/account/sessions"),
-    load<{ devices: Device[]; total: number }>(
-      `/me/app-devices?page=${devicePage}&per_page=${PAGE_SIZE}`
-    ),
-  ])
+  const [t, locale, passkeys, recovery, sessions, devices, cliLogins] =
+    await Promise.all([
+      getT(),
+      getLocale(),
+      load<PasskeyInfo[]>("/me/passkeys"),
+      load<{ remaining: number }>("/me/recovery-codes"),
+      load<SessionInfo[]>("/account/sessions"),
+      load<{ devices: Device[]; total: number }>(
+        `/me/app-devices?page=${devicePage}&per_page=${PAGE_SIZE}`
+      ),
+      load<CliLoginInfo[]>("/platform/cli-logins"),
+    ])
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
+  const time = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  })
   const sections = [
     { id: "passkeys", label: t("settings.passkeys") },
     { id: "sessions", label: t("sessions.title") },
+    { id: "cli-logins", label: t("cliLogins.title") },
     { id: "devices", label: t("pairing.title") },
     { id: "recovery", label: t("recovery.title") },
   ]
@@ -210,6 +231,76 @@ export default async function SettingsPage({
             }))}
             empty={t("sessions.empty")}
             emptyIcon={MonitorSmartphoneIcon}
+          />
+        </SectionCard>
+        <SectionCard
+          id="cli-logins"
+          flush
+          title={t("cliLogins.title")}
+          description={t("cliLogins.hint")}
+        >
+          <DataTable
+            id="cli-logins"
+            bare
+            columns={[
+              { id: "device", header: t("cliLogins.device") },
+              { id: "address", header: t("cliLogins.address") },
+              {
+                id: "started",
+                header: t("sessions.started"),
+                sortable: true,
+              },
+              {
+                id: "lastUsed",
+                header: t("settings.lastUsed"),
+                sortable: true,
+              },
+              { id: "expires", header: t("sessions.expires"), sortable: true },
+              { id: "actions", header: "", align: "right", className: "w-0" },
+            ]}
+            rows={cliLogins.map((l) => {
+              // Ends after an hour without use, at the latest at max_expires_at.
+              const ends =
+                l.expires_at < l.max_expires_at
+                  ? l.expires_at
+                  : l.max_expires_at
+              return {
+                id: l.id,
+                sortValues: {
+                  started: l.created_at,
+                  lastUsed: l.last_used_at,
+                  expires: ends,
+                },
+                cells: {
+                  device: (
+                    <NameCell icon={TerminalIcon}>
+                      {l.host ?? t("cliLogins.unnamed")}
+                    </NameCell>
+                  ),
+                  address: (
+                    <span className="font-mono text-xs">{l.ip ?? "—"}</span>
+                  ),
+                  started: time.format(new Date(l.created_at)),
+                  lastUsed: l.last_used_at
+                    ? time.format(new Date(l.last_used_at))
+                    : t("nodes.never"),
+                  expires: time.format(new Date(ends)),
+                  actions: (
+                    <ActionForm
+                      action={revokeCliLogin.bind(null, l.id)}
+                      submit={t("cliLogins.revoke")}
+                      confirm={t("cliLogins.revokeConfirm", {
+                        host: l.host ?? t("cliLogins.unnamed"),
+                      })}
+                      icon={<BanIcon />}
+                      variant="destructive"
+                    />
+                  ),
+                },
+              }
+            })}
+            empty={t("cliLogins.empty")}
+            emptyIcon={TerminalIcon}
           />
         </SectionCard>
         <SectionCard

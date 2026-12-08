@@ -1029,7 +1029,11 @@ export const de: Messages = {
   "deletions.numberLabel": "Zahl zur Bestätigung in der App",
   "deletions.expiresIn": "Die Anfrage läuft ab in",
   "deletions.notApproved":
-    "Die App hatte die Anfrage noch nicht bestätigt, daher wurde eine neue gesendet.",
+    "Die App hat die Anfrage noch nicht bestätigt. Bestätige sie dort und dann hier erneut.",
+  "deletions.mfaDenied":
+    "Die Anfrage wurde in der opngw-App abgelehnt. Es wurde nichts gelöscht; sende erneut für eine neue Nummer.",
+  "deletions.mfaExpired":
+    "Die Anfrage in der opngw-App ist abgelaufen. Es wurde nichts gelöscht; sende erneut für eine neue Nummer.",
   "deletions.deleteNow": "Sofort löschen",
   "deletions.approved": "Ich habe bestätigt",
   "deletions.scheduled": "Zur Löschung geplant",
@@ -1045,4 +1049,46 @@ export const de: Messages = {
   "deletions.tenantDescription":
     "Der Tenant wird mit seinen Anwendungen, Datenbanken, Buckets, Domains und Tokens endgültig entfernt. Das Audit-Log behält die Löschung.",
   "deletions.deleteEllipsis": "Löschen…",
+  "cliLogins.title": "Kommandozeilen-Logins",
+  "cliLogins.hint":
+    "Wo opngw login --platform als du angemeldet ist. Ein Login endet nach einer Stunde ohne Nutzung und acht Stunden nach dem Beginn.",
+  "cliLogins.device": "Gerät",
+  "cliLogins.address": "Adresse",
+  "cliLogins.unnamed": "Unbenanntes Gerät",
+  "cliLogins.revoke": "Widerrufen",
+  "cliLogins.revokeConfirm":
+    "Den Kommandozeilen-Login auf {host} widerrufen? Das Tool dort muss sich neu anmelden.",
+  "cliLogins.empty": "Keine Kommandozeilen-Logins.",
+  "device.title": "Kommandozeilen-Login bestätigen",
+  "device.hint":
+    "Gib den Code ein, den opngw login --platform in deinem Terminal zeigt.",
+  "device.enter": "Code",
+  "device.lookup": "Weiter",
+  "device.unknown":
+    "Dieser Code ist unbekannt, abgelaufen oder schon verwendet. Starte opngw login --platform neu.",
+  "device.approved":
+    "Bestätigt. Das Kommandozeilen-Tool ist an der Plattform angemeldet.",
+  "device.denied": "Abgelehnt. Das Kommandozeilen-Tool wurde nicht angemeldet.",
+  "device.code": "Code",
+  "device.client": "Client",
+  "device.host": "Gerät",
+  "device.address": "Adresse",
+  "device.requested": "Angefragt",
+  "device.expires": "Code läuft ab",
+  "device.unnamed": "Unbenanntes Gerät",
+  "device.warning":
+    "Bestätige nur, wenn du opngw login --platform gerade eben selbst auf diesem Gerät gestartet hast. Das Tool handelt dann bis zu acht Stunden als du auf der ganzen Plattform.",
+  "device.approve": "Bestätigen",
+  "device.deny": "Ablehnen",
+  "device.approveHint":
+    "Öffne die opngw-App auf deinem Telefon und bestätige die Anfrage mit dieser Nummer. Bestätige danach hier.",
+  "device.numberLabel": "Nummer zum Bestätigen in der App",
+  "device.expiresIn": "Die Anfrage läuft ab in",
+  "device.notApproved":
+    "Die App hat die Anfrage noch nicht bestätigt. Bestätige sie dort und dann hier erneut.",
+  "device.approvedInApp": "Ich habe bestätigt",
+  "device.mfaDenied":
+    "Die Anfrage wurde in der opngw-App abgelehnt. Das Kommandozeilen-Tool wurde nicht angemeldet.",
+  "device.mfaExpired":
+    "Die Anfrage in der opngw-App ist abgelaufen. Bestätige erneut für eine neue Nummer.",
 }

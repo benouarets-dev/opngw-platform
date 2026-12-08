@@ -62,6 +62,15 @@ export async function revokeSession(id: string, _state: FormState) {
   return run(() => control(`/account/sessions/${id}`, { method: "DELETE" }))
 }
 
+/** Ends a platform login of the command line tool (`opngw login --platform`, ADR-0089). */
+export async function revokeCliLogin(id: string, _state: FormState) {
+  return run(() =>
+    control(`/platform/cli-logins/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    })
+  )
+}
+
 /** Ends every session of the person, this one included, and goes to the sign-in page. */
 export async function endAllSessions(): Promise<FormState> {
   await signOutEverywhere()
