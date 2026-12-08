@@ -250,6 +250,24 @@ export const en = {
   "nodes.isolateRestartCount": "{count} times",
   "nodes.isolateRestartBadge": "Isolate restarts: {count}",
   "nodes.isolateRestartUnknownTenant": "Tenant {id}",
+  "nodes.capacity.title": "Runner capacity",
+  "nodes.capacity.hint":
+    "Memory budget and disk space each runner reported. Placement puts a workload only on a runner whose budget (memory minus reserve) still fits it; runners over their budget or low on space are listed first.",
+  "nodes.capacity.attention": "Needs attention",
+  "nodes.capacity.memory": "Memory",
+  "nodes.capacity.memoryUsed": "{assigned} of {budget} assigned",
+  "nodes.capacity.memoryFree": "{free} free",
+  "nodes.capacity.memoryOver": "{by} over budget",
+  "nodes.capacity.memoryDetail":
+    "total {total}, reserve {reserve}, available now {available}",
+  "nodes.capacity.memoryStale":
+    "Capacity unknown ({assigned} assigned): no report in the last 15 minutes. Update the runner agent.",
+  "nodes.capacity.disk": "Disk",
+  "nodes.capacity.diskFree": "{available} free of {total}",
+  "nodes.capacity.volumes": "Largest volumes:",
+  "nodes.capacity.moreVolumes": "and {count} more",
+  "nodes.capacity.badge.memoryOver": "Memory over budget",
+  "nodes.capacity.badge.diskLow": "Disk almost full",
   "nodes.hint":
     "Gateways and edges receive their configuration from the sync API.",
   "nodes.register": "Register node",

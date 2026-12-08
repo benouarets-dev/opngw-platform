@@ -255,6 +255,24 @@ export const de: Messages = {
   "nodes.isolateRestartCount": "{count}-mal",
   "nodes.isolateRestartBadge": "Isolate-Neustarts: {count}",
   "nodes.isolateRestartUnknownTenant": "Tenant {id}",
+  "nodes.capacity.title": "Runner-Kapazität",
+  "nodes.capacity.hint":
+    "Speicherbudget und Plattenplatz, wie jeder Runner sie gemeldet hat. Die Platzierung setzt einen Workload nur auf einen Runner, in dessen Budget (Speicher minus Reserve) er noch passt; Runner über dem Budget oder mit wenig Platz stehen oben.",
+  "nodes.capacity.attention": "Braucht Aufmerksamkeit",
+  "nodes.capacity.memory": "Speicher",
+  "nodes.capacity.memoryUsed": "{assigned} von {budget} zugewiesen",
+  "nodes.capacity.memoryFree": "{free} frei",
+  "nodes.capacity.memoryOver": "{by} über dem Budget",
+  "nodes.capacity.memoryDetail":
+    "gesamt {total}, Reserve {reserve}, gerade verfügbar {available}",
+  "nodes.capacity.memoryStale":
+    "Kapazität unbekannt ({assigned} zugewiesen): kein Bericht in den letzten 15 Minuten. Runner-Agent aktualisieren.",
+  "nodes.capacity.disk": "Platte",
+  "nodes.capacity.diskFree": "{available} frei von {total}",
+  "nodes.capacity.volumes": "Größte Volumes:",
+  "nodes.capacity.moreVolumes": "und {count} weitere",
+  "nodes.capacity.badge.memoryOver": "Speicher über Budget",
+  "nodes.capacity.badge.diskLow": "Platte fast voll",
   "nodes.hint":
     "Gateways und Edges erhalten ihre Konfiguration über die Sync-API.",
   "nodes.register": "Node registrieren",

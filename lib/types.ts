@@ -245,6 +245,46 @@ export interface Node {
   /** Runners only: the last isolate host restart per tenant in the last 24 h, newest first
    * (at most 20; gone once the tenant's host gets a new generation or the agent restarts). */
   isolate_restarts?: IsolateRestart[]
+  /** Runners only: what their workloads may use and what is assigned to them (M18). */
+  memory?: NodeMemory
+  /** Runners only, after their first measurement: file systems and volumes. */
+  disk?: NodeDisk
+}
+
+/** A runner's memory budget on `GET /api/v1/nodes`; the nullable fields are null without a
+ * report from the last 15 minutes (`stale`). */
+export interface NodeMemory {
+  /** Budgets of the assigned workloads, 64 MiB per isolate host included. */
+  assigned_bytes: number
+  /** Its cgroup's limit, else the machine's memory. */
+  total_bytes: number | null
+  available_bytes: number | null
+  /** RFC 3339. */
+  measured_at: string | null
+  /** No report in the last 15 minutes (or an agent too old to send one). */
+  stale: boolean
+  reserve_bytes: number | null
+  /** Total minus reserve. */
+  budget_bytes: number | null
+  /** Budget minus assigned, at least 0. */
+  free_bytes: number | null
+  /** Assigned over the budget. */
+  over: boolean
+}
+
+/** A runner's disk as it last measured it. */
+export interface NodeDisk {
+  /** RFC 3339. */
+  measured_at: string
+  file_systems: {
+    path: string
+    total_bytes: number
+    available_bytes: number
+    /** Under 5 % or under 1 GiB free. */
+    low: boolean
+  }[]
+  /** Largest first. */
+  volumes: { name: string; used_bytes: number }[]
 }
 
 /** Why an isolate host was restarted: its memory limit, another exit, or it stopped answering. */

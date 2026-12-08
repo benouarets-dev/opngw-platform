@@ -40,6 +40,7 @@ import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
 import { restartCount, runnerRestarts } from "@/lib/isolate-restarts"
+import { capacityBadges, runnerCapacities } from "@/lib/runner-capacity"
 import type {
   Node,
   NodeSyncStatus,
@@ -50,6 +51,7 @@ import type {
 
 import { approveNode, removeNode, revokeSetupKey, rotateNode } from "./actions"
 import { ROLES } from "./roles"
+import { RunnerCapacityCard } from "./runner-capacity"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("nodes.title") }
@@ -191,6 +193,9 @@ export default async function NodesPage({
               tenants={tenants}
               format={(d) => dateTime.format(new Date(d))}
             />
+          }
+          capacity={
+            <RunnerCapacityCard t={t} capacities={runnerCapacities(nodes)} />
           }
         />
       ) : (
@@ -444,6 +449,7 @@ function NodesTab({
   newNode,
   format,
   restarts,
+  capacity,
 }: {
   t: Translate
   nodes: Node[]
@@ -455,6 +461,8 @@ function NodesTab({
   format: (date: string) => string
   /** The isolate host restarts card, if any. */
   restarts: React.ReactNode
+  /** The runners' memory and disk card, if any runner reports them. */
+  capacity: React.ReactNode
 }) {
   const url = listUrl(state)
   const { sort } = state
@@ -502,6 +510,7 @@ function NodesTab({
       </MetricStrip>
       <p className="text-sm text-muted-foreground">{t("nodes.hint")}</p>
       {restarts}
+      {capacity}
       <ResourceList
         view={view}
         id="nodes"
@@ -569,6 +578,11 @@ function NodesTab({
                     })}
                   </StatusBadge>
                 )}
+                {capacityBadges(node).map((badge) => (
+                  <StatusBadge key={badge} tone="danger">
+                    {t(`nodes.capacity.badge.${badge}`)}
+                  </StatusBadge>
+                ))}
               </span>
             ),
             created: format(node.created_at),
