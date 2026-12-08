@@ -198,6 +198,22 @@ export interface Node {
   status?: NodeSyncStatus
   status_reason?: string | null
   target_version?: number
+  /** Runners only: the last isolate host restart per tenant in the last 24 h, newest first
+   * (at most 20; gone once the tenant's host gets a new generation or the agent restarts). */
+  isolate_restarts?: IsolateRestart[]
+}
+
+/** Why an isolate host was restarted: its memory limit, another exit, or it stopped answering. */
+export type IsolateRestartReason = "memory" | "crashed" | "stalled"
+
+/** The last restart of a tenant's isolate host on a runner. */
+export interface IsolateRestart {
+  tenant: string
+  /** RFC 3339 UTC. */
+  at: string
+  reason: IsolateRestartReason
+  /** Restarts in the host's current generation, at least 1. */
+  count: number
 }
 
 export interface SetupKey {

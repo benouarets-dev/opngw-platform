@@ -1,4 +1,10 @@
-import { BanIcon, KeyRoundIcon, ServerIcon } from "lucide-react"
+import {
+  BanIcon,
+  KeyRoundIcon,
+  ServerIcon,
+  TriangleAlertIcon,
+} from "lucide-react"
+import Link from "next/link"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
@@ -15,6 +21,7 @@ import { Pager } from "@/components/app/pager"
 import { ResourceCard } from "@/components/app/resource-grid"
 import { ResourceList } from "@/components/app/resource-list"
 import { RowActions } from "@/components/app/row-actions"
+import { SectionCard } from "@/components/app/section-card"
 import { StatusBadge } from "@/components/opngw/status-badge"
 import type { View } from "@/components/opngw/view-toggle"
 import { Badge } from "@/components/ui/badge"
@@ -32,7 +39,14 @@ import { listUrl, newestFirst, oneOf } from "@/lib/list"
 import { paginate } from "@/lib/paging"
 import { matches } from "@/lib/search"
 import { requirePlatformAdmin } from "@/lib/session"
-import type { Node, NodeSyncStatus, SetupKey } from "@/lib/types"
+import { restartCount, runnerRestarts } from "@/lib/isolate-restarts"
+import type {
+  Node,
+  NodeSyncStatus,
+  Organization,
+  SetupKey,
+  Tenant,
+} from "@/lib/types"
 
 import { approveNode, removeNode, revokeSetupKey, rotateNode } from "./actions"
 import { ROLES } from "./roles"
@@ -107,6 +121,13 @@ export default async function NodesPage({
     load<SetupKey[]>("/setup-keys"),
   ])
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" })
+  const dateTime = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  })
+  // Tenant names only when a runner reports a restart: the view names the tenant's id.
+  const restarts = tab === "nodes" ? runnerRestarts(nodes) : []
+  const tenants = restarts.length > 0 ? await tenantsById() : new Map()
   const roles = Object.keys(ROLES) as Node["role"][]
   const view: View = tab === "nodes" && query.view === "grid" ? "grid" : "list"
   const sort =
@@ -163,6 +184,14 @@ export default async function NodesPage({
           page={query.page}
           newNode={newNode}
           format={(d) => date.format(new Date(d))}
+          restarts={
+            <IsolateRestarts
+              t={t}
+              restarts={restarts}
+              tenants={tenants}
+              format={(d) => dateTime.format(new Date(d))}
+            />
+          }
         />
       ) : (
         <SetupKeysTab
@@ -179,6 +208,87 @@ export default async function NodesPage({
 }
 
 type State = Record<string, string | undefined>
+
+/** Every tenant of the installation with its organization, by tenant id. */
+async function tenantsById(): Promise<Map<string, Tenant>> {
+  const organizations = await load<Organization[]>("/organizations")
+  const lists = await Promise.all(
+    organizations.map((o) => load<Tenant[]>(`/organizations/${o.id}/tenants`))
+  )
+  return new Map(lists.flat().map((tenant) => [tenant.id, tenant]))
+}
+
+/**
+ * Runners that restarted a tenant's isolate host in the last 24 hours (opngw node view
+ * `isolate_restarts`): runner, tenant (linking to its organization), reason, time, count.
+ */
+function IsolateRestarts({
+  t,
+  restarts,
+  tenants,
+  format,
+}: {
+  t: Translate
+  restarts: ReturnType<typeof runnerRestarts>
+  tenants: Map<string, Tenant>
+  format: (date: string) => string
+}) {
+  if (restarts.length === 0) return null
+  return (
+    <SectionCard
+      title={
+        <span className="flex items-center gap-2">
+          <TriangleAlertIcon className="size-4 shrink-0 text-warning" />
+          {t("nodes.isolateRestartsTitle")}
+        </span>
+      }
+      description={t("nodes.isolateRestartsHint")}
+      flush
+    >
+      <ul className="divide-y border-t text-sm">
+        {restarts.map(({ node, restart }) => {
+          const tenant = tenants.get(restart.tenant)
+          return (
+            <li
+              key={`${node.id}/${restart.tenant}`}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5"
+            >
+              <span className="font-medium">
+                {t(`nodes.isolateRestart.${restart.reason}`)}
+              </span>
+              <span className="text-muted-foreground">{node.name}</span>
+              {tenant ? (
+                <Link
+                  href={`/organizations/${tenant.organization_id}`}
+                  className="text-primary underline-offset-4 hover:underline"
+                >
+                  {tenant.name}
+                </Link>
+              ) : (
+                <span className="font-mono text-xs text-muted-foreground">
+                  {t("nodes.isolateRestartUnknownTenant", {
+                    id: restart.tenant,
+                  })}
+                </span>
+              )}
+              <time
+                dateTime={restart.at}
+                className="text-muted-foreground tabular-nums"
+              >
+                {t("nodes.isolateRestartAt", { time: format(restart.at) })}
+              </time>
+              {restart.count > 1 && (
+                <span className="text-muted-foreground">
+                  {t("nodes.isolateRestartCount", { count: restart.count })}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </SectionCard>
+  )
+}
 
 /** The role filter of both tabs. */
 function roleFilter(t: Translate): ListFilter {
@@ -333,6 +443,7 @@ function NodesTab({
   page,
   newNode,
   format,
+  restarts,
 }: {
   t: Translate
   nodes: Node[]
@@ -342,6 +453,8 @@ function NodesTab({
   page?: string
   newNode: React.ReactNode
   format: (date: string) => string
+  /** The isolate host restarts card, if any. */
+  restarts: React.ReactNode
 }) {
   const url = listUrl(state)
   const { sort } = state
@@ -388,6 +501,7 @@ function NodesTab({
         <MetricCell label={t("nodes.configVersion")} value={sync.version} />
       </MetricStrip>
       <p className="text-sm text-muted-foreground">{t("nodes.hint")}</p>
+      {restarts}
       <ResourceList
         view={view}
         id="nodes"
@@ -445,7 +559,18 @@ function NodesTab({
             role: t(ROLES[node.role]),
             region: node.region ?? "–",
             version: node.reported_version ?? "–",
-            status: nodeStatus(node, sync.version, t),
+            status: (
+              <span className="flex flex-wrap items-center gap-1.5">
+                {nodeStatus(node, sync.version, t)}
+                {restartCount(node) > 0 && (
+                  <StatusBadge tone="warning">
+                    {t("nodes.isolateRestartBadge", {
+                      count: restartCount(node),
+                    })}
+                  </StatusBadge>
+                )}
+              </span>
+            ),
             created: format(node.created_at),
             lastSeen: lastSeen(node),
             actions: (

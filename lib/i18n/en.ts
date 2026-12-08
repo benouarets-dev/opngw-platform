@@ -240,6 +240,16 @@ export const en = {
   "pki.hint":
     "Root, infrastructure and tenant CA; take the root key offline once everything is set up.",
   "nodes.title": "Nodes",
+  "nodes.isolateRestart.memory": "Isolate host restarted (memory)",
+  "nodes.isolateRestart.crashed": "Isolate host restarted (crashed)",
+  "nodes.isolateRestart.stalled": "Isolate host restarted (stopped answering)",
+  "nodes.isolateRestartsTitle": "Isolate host restarts",
+  "nodes.isolateRestartsHint":
+    "Runners restarted these tenants' isolate hosts in the last 24 hours. Every isolate component of the tenant on that runner restarted with it. An entry disappears once the tenant deploys again or the runner agent restarts.",
+  "nodes.isolateRestartAt": "last at {time}",
+  "nodes.isolateRestartCount": "{count} times",
+  "nodes.isolateRestartBadge": "Isolate restarts: {count}",
+  "nodes.isolateRestartUnknownTenant": "Tenant {id}",
   "nodes.hint":
     "Gateways and edges receive their configuration from the sync API.",
   "nodes.register": "Register node",

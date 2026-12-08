@@ -244,6 +244,17 @@ export const de: Messages = {
   "pki.hint":
     "Root-, Infrastruktur- und Tenant-CA; nimm den Root-Schlüssel offline, sobald alles eingerichtet ist.",
   "nodes.title": "Nodes",
+  "nodes.isolateRestart.memory": "Isolate-Host neu gestartet (Speicher)",
+  "nodes.isolateRestart.crashed": "Isolate-Host neu gestartet (abgestürzt)",
+  "nodes.isolateRestart.stalled":
+    "Isolate-Host neu gestartet (antwortete nicht)",
+  "nodes.isolateRestartsTitle": "Neustarts von Isolate-Hosts",
+  "nodes.isolateRestartsHint":
+    "Runner haben in den letzten 24 Stunden die Isolate-Hosts dieser Tenants neu gestartet. Alle Isolate-Komponenten des Tenants auf diesem Runner sind mit neu gestartet. Ein Eintrag verschwindet, sobald der Tenant neu deployt oder der Runner-Agent neu startet.",
+  "nodes.isolateRestartAt": "zuletzt um {time}",
+  "nodes.isolateRestartCount": "{count}-mal",
+  "nodes.isolateRestartBadge": "Isolate-Neustarts: {count}",
+  "nodes.isolateRestartUnknownTenant": "Tenant {id}",
   "nodes.hint":
     "Gateways und Edges erhalten ihre Konfiguration über die Sync-API.",
   "nodes.register": "Node registrieren",
